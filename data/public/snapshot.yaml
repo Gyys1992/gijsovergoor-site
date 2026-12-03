@@ -65,14 +65,17 @@ profile:
     year: 2015
     details: []
   research_interests:
-  - Visual Marketing
-  - Advertising
-  - Artificial Intelligence
+  - Marketing
+  - AI
   - Machine Learning
   - Econometrics
-  - Digital Platforms
-  - Platform Misinformation and Fake-Review Detection
   - Neuroscience
+  - Digital Platforms
+  - Creative Content
+  - Advertising
+  - Visual Content
+  - Misinformation
+  - Fake Reviews
   publications:
   - id: pub-he-2022-fake-review-buyers
     category: journal
