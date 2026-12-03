@@ -252,7 +252,6 @@ def test_required_public_content_contract() -> None:
     # not in that snapshot is structural.
     assert PHONE_PATTERN.search(all_text) is None
     assert "References" not in all_text
-    assert "Matlab" not in all_text
     assert "Keras" not in all_text
     # No negative assertion on an excluded project title: the exact-set
     # assertion above (`set(projects) == set(expected_projects)`) already
@@ -271,10 +270,9 @@ def test_required_public_content_contract() -> None:
     assert profile.technical_strengths[0].items == [
         "Python",
         "PyTorch",
-        "statsmodels",
-        "linearmodels",
-        "PyFixest",
-        "SQL",
+        "LLMs",
+        "Stata",
+        "Matlab",
     ]
     assert profile.industry == []
     assert profile.professional_services == "Expert witness experience."
