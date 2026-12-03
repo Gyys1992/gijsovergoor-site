@@ -15,8 +15,10 @@ profile:
       a multi-method approach that combines AI and machine learning with econometrics, surveys and experiments,
       and neuroscience. I also study AI itself, including its use in marketing and the validity of AI-based
       annotation and measurement.
-    short_positioning: I study advertising and digital platforms, with a particular focus on visual content.
-      My work combines AI, econometrics, surveys and experiments, and neuroscience.
+    short_positioning: Developing AI and econometric methods to turn noisy signals into marketing insights.
+      Drawing on observational, experimental, and neuroscience data, I build and evaluate AI tools to
+      understand how consumers interact with marketing content and how platforms can safeguard information
+      integrity.
     links:
     - label: Google Scholar
       url: https://scholar.google.com/citations?hl=en&user=aiHz0J4AAAAJ
@@ -193,6 +195,30 @@ profile:
     - label: UvA DARE
       url: https://www.dare.uva.nl/id/e732160c-34f3-4766-bb87-e8642d40d44d
   presentations:
+  - id: talk-amazon-2026
+    kind: invited_talk
+    year: 2026
+    title: Amazon
+    venue: Amazon
+    source_key: 2026-03-12|talk|invited-marketing-seminar-at-amazon-presented-research
+  - id: talk-imperial-2026
+    kind: invited_talk
+    year: 2026
+    title: Imperial College London
+    venue: Imperial College London
+    source_key: 2026-02-25|talk|invited-marketing-seminar-at-imperial-college-london
+  - id: talk-kings-college-london-2026
+    kind: invited_talk
+    year: 2026
+    title: King's College London
+    venue: King's College London
+    source_key: 2026-02-24|talk|invited-marketing-seminar-at-king-s-college-london
+  - id: talk-tilburg-2026
+    kind: invited_talk
+    year: 2026
+    title: Tilburg University
+    venue: Tilburg University
+    source_key: 2026-02-18|talk|invited-marketing-seminar-at-tilburg-university
   - id: talk-pepsico-2025
     kind: invited_talk
     year: 2025
@@ -272,6 +298,11 @@ profile:
     title: WAICI
     venue: New York University
     source_key: 2026-10-02|talk|waici-presented-adnotator-correcting-toward-the-wrong-target-at-the-waici-conference-at-nyu
+  - id: presentation-scecr-2026
+    kind: conference_presentation
+    year: 2026
+    title: Statistical Challenges in E-Commerce Research
+    venue: Statistical Challenges in E-Commerce Research
   - id: presentation-symposium-ai-marketing-2026
     kind: conference_presentation
     year: 2026
@@ -427,34 +458,6 @@ profile:
     year: 2017
     title: International Conference on Multimedia Retrieval
     venue: International Conference on Multimedia Retrieval
-  - id: tenure-talk-b10c3de9b28e
-    kind: invited_talk
-    year: 2026
-    title: Invited Marketing Seminar at Amazon (presented research)
-    venue: Invited Marketing Seminar at Amazon (presented research)
-    date: '2026-03-12'
-    source_key: 2026-03-12|talk|invited-marketing-seminar-at-amazon-presented-research
-  - id: tenure-talk-3fa76cdcb980
-    kind: invited_talk
-    year: 2026
-    title: Invited Marketing Seminar at Imperial College London
-    venue: Invited Marketing Seminar at Imperial College London
-    date: '2026-02-25'
-    source_key: 2026-02-25|talk|invited-marketing-seminar-at-imperial-college-london
-  - id: tenure-talk-0e0fbce0c560
-    kind: invited_talk
-    year: 2026
-    title: Invited Marketing Seminar at King's College London
-    venue: Invited Marketing Seminar at King's College London
-    date: '2026-02-24'
-    source_key: 2026-02-24|talk|invited-marketing-seminar-at-king-s-college-london
-  - id: tenure-talk-082c337107e1
-    kind: invited_talk
-    year: 2026
-    title: Invited Marketing Seminar at Tilburg University
-    venue: Invited Marketing Seminar at Tilburg University
-    date: '2026-02-18'
-    source_key: 2026-02-18|talk|invited-marketing-seminar-at-tilburg-university
   - id: tenure-talk-86118a965040
     kind: invited_talk
     year: 2024
@@ -649,8 +652,8 @@ profile:
   - id: service-ad-hoc-reviewer
     role: Ad Hoc Reviewer
     details: Journal of Marketing Research; Journal of Marketing; Marketing Science; Management Science;
-      International Journal of Research in Marketing; Information Systems Research; Journal of Consumer
-      Research; Production and Operations Management
+      International Journal of Research in Marketing; Information Systems Research; MIS Quarterly; Journal
+      of Consumer Research; Journal of the Academy of Marketing Science; Production and Operations Management
   - id: service-smu-marketing-seminar-organizer
     role: Organizer
     organization: SMU Marketing Seminar Series
@@ -665,10 +668,9 @@ profile:
     items:
     - Python
     - PyTorch
-    - statsmodels
-    - linearmodels
-    - PyFixest
-    - SQL
+    - LLMs
+    - Stata
+    - Matlab
   languages:
   - language: Dutch
     proficiency: fluent
