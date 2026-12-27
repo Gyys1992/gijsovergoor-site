@@ -180,6 +180,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
   .flow { grid-template-columns: 1fr; }
   .flow li:not(:last-child)::after { content: "↓"; }
   .options.subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .subjects legend { width: auto; }
   .subjects span { padding-inline: .25rem; min-height: 3.7rem; display: grid; place-items: center; }
   .numbers { gap: 1.2rem; }
   .options span { font-size: .79rem; }

@@ -9,7 +9,11 @@ const table = byId("all-measures");
 const panel = byId("photo-lab");
 const maps = byId("maps");
 const maxSide = 512;
-const names = ["Studio", "Color backdrop", "Café table"];
+const samples = [
+  {name: "Studio", alt: "A cream espresso cup on a plain, warm white surface."},
+  {name: "Color backdrop", alt: "An espresso cup on an orange table against a blue wall."},
+  {name: "Café table", alt: "An espresso cup among coffee beans, pastries and a striped napkin."}
+];
 const dimensions = {
   color: {
     name: "color complexity",
@@ -95,7 +99,7 @@ function draw(canvas, photo, key) {
   canvas.height = frame.height;
   const ctx = canvas.getContext("2d");
   if (!maps.checked) {
-    canvas.setAttribute("aria-label", photo.name);
+    canvas.setAttribute("aria-label", photo.alt ?? photo.name);
     ctx.putImageData(frame, 0, 0);
     return;
   }
@@ -154,9 +158,14 @@ async function load(files) {
     if (!selected) {
       message.textContent = "Measuring the coffee photos…";
       await originals.decode();
+      // WebKit may resolve decode() before the first paint has usable canvas pixels.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const width = originals.naturalWidth / 3;
-      for (const [index, name] of names.entries()) {
-        next.push(await readImage(originals, name, index * width, width));
+      for (const [index, {name, alt}] of samples.entries()) {
+        const photo = await readImage(originals, name, index * width, width);
+        // All three known examples contain detail. Never present a blank crop as a measurement.
+        if (photo.scores.brightness === 0) throw new Error("Blank sample");
+        next.push({...photo, alt});
       }
       source = "Three AI-generated examples.";
     } else {
