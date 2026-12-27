@@ -223,8 +223,8 @@ def build_site(config: SiteConfig) -> BuildResult:
         "engineering/public-traces": (
             "engineering/traces.html.j2",
             "Public Traces — Gijs Overgoor",
-            "How I developed a lightweight search algorithm for unusual connections between "
-            "reviewers and turned it into a browser tool for investigating coordinated reviews.",
+            "How bursts of five-star reviews and repeated connections between reviewers led "
+            "me to build a lightweight search algorithm and the Public Traces platform.",
         ),
         "job-market": (
             "job_market.html.j2",

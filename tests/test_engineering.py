@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
@@ -211,6 +212,33 @@ def test_three_mcp_tasks_and_paper_sources(output: Path) -> None:
     assert [item["href"] for item in study.select('[data-task="review"] a')] == [
         "https://doi.org/10.1073/pnas.2211932119", "https://doi.org/10.1287/isre.2023.0339",
     ]
+
+
+def test_public_traces_explains_the_observation_before_the_algorithm(output: Path) -> None:
+    study = BeautifulSoup(
+        (output / "engineering/public-traces/index.html").read_bytes(), "html.parser"
+    )
+    sections = [node["id"] for node in study.select("main > section[id]")]
+    assert sections == [
+        "traces", "algorithm", "results", "platform", "search-example", "applications",
+    ]
+    dates = study.select_one("#traces .review-dates")
+    assert "Fictional" in dates.caption.get_text()
+    rows = dates.select("tbody tr")
+    assert [r.th.text for r in rows] == ["Jordan", "Jamie", "Kendall"]
+    for col, span in enumerate(dates.select("tfoot td")):
+        days = [date.fromisoformat(row.select("time")[col]["datetime"]) for row in rows]
+        assert span.text == f"{(max(days) - min(days)).days} days"
+    assert [td.text for td in dates.select("tfoot td")] == ["5 days", "11 days", "4 days"]
+    assert len(study.select("#algorithm .flow li")) == 4
+    results = study.select_one("#results")
+    assert f"{3612 / 3916:.1%}" in results.h2.text
+    assert "3.44 seconds" in results.get_text()
+    assert "already loaded" in results.get_text()
+    assert "offline" in results.get_text()
+    assert study.select_one('#platform a[href="#search-example"]')
+    assert study.select_one('#platform a[href="https://publictraces.net/contribute/"]')
+    assert "expert witness" in study.select_one(".experience").get_text().lower()
 
 
 def test_public_traces_replays_match_the_selected_demo(output: Path) -> None:

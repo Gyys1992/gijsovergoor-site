@@ -396,7 +396,53 @@ main [id] { scroll-margin-top: 1.5rem; }
 .tasks .tool-line { font-size: .88rem; color: var(--subtle); border-top: 1px solid var(--rule); padding-top: .85rem; margin-top: 1.05rem; }
 .tasks code { color: var(--accent); }
 
-/* Reading a research evaluation and the search behind it. */
+/* Read down a product column for timing and across a reviewer row for overlap. */
+.trace-intro article + article { margin-top: 1.4rem; }
+.trace-calendar {
+  container-type: inline-size;
+  --calendar-line: #afc7bd;
+  --calendar-stripe: #ffffff47;
+  min-width: 0; margin: 0; padding: clamp(.85rem, 2.25vw, 1.55rem);
+  background: var(--tint); color: #193f39;
+}
+.trace-calendar figcaption { font-size: .88rem; margin-top: .9rem; color: #344d46; }
+.review-dates {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: clamp(.82rem, 1.13vw, .96rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+@container (max-width: 400px) {
+  .review-dates thead span { display: block; width: min-content; margin: auto; }
+}
+.review-dates caption { font-size: .85rem; font-weight: 650; text-align: left; padding-bottom: 1rem; }
+.review-dates th, .review-dates td { padding: .65rem .13rem; text-align: center; }
+.review-dates th:first-child { padding-left: 0; text-align: left; }
+.review-dates thead th { vertical-align: bottom; font-weight: 650; text-wrap: balance; }
+.review-dates svg {
+  width: 2.35rem; margin: 0 auto .45rem; display: block; fill: none;
+  stroke: currentColor; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round;
+}
+.review-dates tbody th, .review-dates tbody td, .review-dates tfoot th,
+.review-dates tfoot td { border-top: 1px solid var(--calendar-line); }
+.review-dates tfoot { font-weight: 700; }
+.review-dates td:nth-child(odd), .review-dates th:nth-child(odd):not(:first-child) { background: var(--calendar-stripe); }
+@media (max-width: 430px) {
+  .review-dates { font-size: .8rem; }
+  .review-dates caption { font-size: .8rem; }
+  .review-dates svg { width: 1.95rem; }
+}
+.trace-insight, .trace-performance { margin: 1.6rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.trace-performance { align-items: start; }
+.trace-performance h3, .trace-insight strong, .trace-tools a { color: var(--accent); }
+.trace-tools { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.5rem 2.25rem; margin: 0; }
+.trace-tools > div { border-top: 2px solid var(--accent); padding-top: .9rem; }
+.trace-tools dt { font: 700 1.2rem/1.35 var(--serif); }
+.trace-tools dd { margin: .55rem 0 0; font-size: .96rem; }
+.trace-results .lab-note + .lab-note { margin-top: .75rem; }
+.trace-results .lab-note + .lab-note[open] { margin-top: 1.25rem; }
 .trace-results header strong { color: var(--accent); }
 .ranking-chart { background: var(--tint); padding: clamp(1.1rem,2.35vw,1.8rem); }
 .ranking-chart figcaption { font-weight: 700; }
@@ -416,11 +462,15 @@ main [id] { scroll-margin-top: 1.5rem; }
 }
 @media (max-width: 920px) {
   .comparison-output > div, .tasks article, .trace-stats { grid-template-columns: 1fr; }
+  .trace-intro .trace-stats, .trace-performance { gap: 1.35rem; }
+  .trace-calendar { max-width: 38rem; }
   .area-chart li { font-size: .94rem; padding: .63rem .8rem; }
   .comparison legend { float: none; margin: 0 0 .45rem; line-height: 1.45; }
   .comparison { align-items: stretch; }
 }
 @media (max-width: 700px) {
+  .trace-tools { grid-template-columns: 1fr; gap: 1.1rem; }
+  .trace-calendar { margin-inline: -.55rem; }
   .career li { grid-template-columns: 3rem 1fr; gap: .87rem; }
   .career time, .career li > strong { font-size: .92rem; }
   .story-links { gap: .45rem 1.05rem; }

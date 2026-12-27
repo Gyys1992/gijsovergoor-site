@@ -2,53 +2,160 @@
 {% block study %}
 <header class="eng-intro">
   <h1>Public Traces</h1>
-  <p class="lede">Two people might give the same popular lamp five stars on the same day. What if you keep running into those reviewers on other products, again just days apart? I developed a lightweight search algorithm that follows these unusual connections across public reviews.</p>
+  <p class="lede">A buyer orders a product, posts a five-star review and gets reimbursed privately. The purchase is real. The review can carry a verified-purchase badge. What would the broker behind the campaign struggle to hide?</p>
   <nav class="story-links" aria-label="Public Traces case study">
-    <a href="#results">Research results</a>
-    <a href="#algorithm">How it works</a>
-    <a href="#applications">Who can use it</a>
-    <a href="https://publictraces.net/">Visit Public Traces ↗</a>
+    <a href="#traces">The two traces</a>
+    <a href="#algorithm">Search algorithm</a>
+    <a href="#results">Results and speed</a>
+    <a href="#platform">The platform</a>
+    <a href="#search-example">Try the example</a>
   </nav>
 </header>
+<section class="lab graph trace-intro" id="traces" aria-labelledby="traces-heading">
+  <header>
+    <p class="category">01 / The observation</p>
+    <h2 id="traces-heading">Two public traces that are costly to hide</h2>
+  </header>
+  <div class="trace-stats">
+    <div>
+      <article>
+        <h3>Five stars arrive in bursts</h3>
+        <p>Imagine a seller launching a product this week. They pay a broker to raise its rating while shoppers are deciding what to buy. Spreading reviews over six months would make the burst less visible, but the launch would be over.</p>
+      </article>
+      <article>
+        <h3>The same reviewers turn up again</h3>
+        <p>A broker already knows which buyers will follow through. Recruiting a fresh group for every seller costs money. When the broker reuses that pool, the same reviewer IDs link bursts on different products.</p>
+      </article>
+    </div>
+    <figure class="trace-calendar">
+      <table class="review-dates">
+        <caption>Five-star review dates · Fictional example, 2019</caption>
+        <thead>
+          <tr>
+            <th scope="col">Reviewer</th>
+            <th scope="col">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <rect x="18" y="3" width="12" height="6" rx="1"/>
+                <path d="M19 9v4q-7 3-7 9v17q0 5 5 5h14q5 0 5-5V22q0-6-7-9V9M12 25h24M12 37h24M23 6h3"/>
+              </svg>
+              <span>Water bottle</span>
+            </th>
+            <th scope="col">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M13 20v-8l2.5-6 2.5 6v8m-5-8h5m5 8 4-11 5 2-3 9m-3-7 5 2"/>
+                <rect x="3" y="20" width="42" height="21" rx="5"/>
+                <path d="M4 27h40m-30 0v5l-3 2-2-2 2-5"/>
+              </svg>
+              <span>Pencil case</span>
+            </th>
+            <th scope="col">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <rect x="12" y="3" width="24" height="32" rx="4"/>
+                <path d="M21 30h6m-9-6 10-10m-9 3 5-5M10 30v4q0 4 4 4h20q4 0 4-4v-4m-17 8v5m6-5v5m-15 1h24"/>
+              </svg>
+              <span>Phone stand</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Jordan</th>
+            <td><time datetime="2019-01-28">Jan 28</time></td>
+            <td><time datetime="2019-03-09">Mar 9</time></td>
+            <td><time datetime="2019-06-06">Jun 6</time></td>
+          </tr>
+          <tr>
+            <th scope="row">Jamie</th>
+            <td><time datetime="2019-01-30">Jan 30</time></td>
+            <td><time datetime="2019-03-10">Mar 10</time></td>
+            <td><time datetime="2019-06-08">Jun 8</time></td>
+          </tr>
+          <tr>
+            <th scope="row">Kendall</th>
+            <td><time datetime="2019-02-02">Feb 2</time></td>
+            <td><time datetime="2019-02-27">Feb 27</time></td>
+            <td><time datetime="2019-06-10">Jun 10</time></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Span</th><td>5 days</td><td>11 days</td><td>4 days</td></tr>
+        </tfoot>
+      </table>
+      <figcaption>Read down for <strong>temporal concentration</strong>. The water bottle reviews span five days. Read across for <strong>reviewer overlap</strong>. All three people review the other two products.</figcaption>
+    </figure>
+  </div>
+  <p class="trace-insight">A product launch can explain a burst. A shared hobby can explain why people buy similar gear. <strong>What caught my attention was the same group appearing in burst after burst across unrelated products.</strong></p>
+</section>
+<section class="design graph" id="algorithm" aria-labelledby="algorithm-heading">
+  <p class="category">02 / Search algorithm</p>
+  <h2 id="algorithm-heading">How I turned that pattern into a search</h2>
+  <p class="section-intro">I built a local graph search that starts with one reviewer. It needs just four public fields — reviewer ID, product ID, date and star rating.</p>
+  <ol class="flow">
+    <li><h3>Open one profile</h3><p>Start with Jordan. List the products Jordan gave five stars and the date of each review.</p></li>
+    <li><h3>Check the dates</h3><p>On each product page, find others who also gave five stars within 28 days before or after Jordan’s review.</p></li>
+    <li><h3>Count the connections</h3><p>Jamie and Kendall each gain one point from Jordan. If we open Jamie’s profile, Kendall gains another point.</p></li>
+    <li><h3>Follow the next lead</h3><p>Among the profiles we haven’t opened, choose the one with the highest eligible count. Stop at the preset limit on profiles.</p></li>
+  </ol>
+  <details class="lab-note">
+    <summary>How the search stays local</summary>
+    <p>An opened profile needs at least two five-star reviews in the study period to lead us to others. Each qualifying profile adds at most one point per neighbor, even if the two share several products. We keep the products and dates behind each point.</p>
+    <p>Once someone’s count exceeds five, they stay in the ranking but we move on to other profiles. If we run out of candidates, we choose another unopened profile at random. The limit applies to profiles opened, so we can find many more people through product pages.</p>
+  </details>
+</section>
 <section class="lab graph trace-results" id="results" aria-labelledby="trace-heading">
   <header>
-    <p class="category">Research results</p>
-    <h2 id="trace-heading">How far can you get by opening 500 profiles?</h2>
-    <p>Starting from one randomly chosen reviewer, the search reached <strong>92.2% of the 3,916 reviewers</strong> in our comparison group. It used only four public fields and never saw the campaign information we used to evaluate it.</p>
+    <p class="category">03 / Results and speed</p>
+    <h2 id="trace-heading">500 profiles led us to 92.2% of the comparison group</h2>
+    <p>We recorded which products appeared in review recruitment groups and when. We kept those records out of the search and used them to check who it found.</p>
   </header>
   <div class="trace-stats">
     <article>
-      <h3>Who was in the comparison group?</h3>
-      <p>We independently observed which products appeared in review recruitment campaigns and when. Reviewers who gave five stars to at least two of those products during their campaign windows formed the group.</p>
-      <p>These reviewers made up 9.9% of the 39,524 people in the study. They accounted for 89 of the 100 reviewers the algorithm ranked highest.</p>
+      <h3>Who did the algorithm reach?</h3>
+      <p>Of 39,524 Amazon reviewers, 3,916 gave five stars to at least two promoted products during their recruitment windows. Starting with one random reviewer, the search reached <strong>3,612 of those 3,916</strong> people.</p>
+      <p>We opened just 126 of those profiles directly. The other 3,486 people appeared on product pages alongside reviewers we’d already found.</p>
     </article>
     <figure class="ranking-chart">
-      <figcaption>Share matching the campaign criteria</figcaption>
+      <figcaption>Share who met the campaign criteria</figcaption>
       {% for label, proportion in [('All 39,524 reviewers',9.9),('Top 100 in the search',89)] %}
       <div>
         <p>{{ label }} <strong>{{ proportion }}%</strong></p>
         <div class="bar"><span style="width:{{ proportion }}%"></span></div>
       </div>
       {% endfor %}
-      <p class="fine">We observed products and dates. We could not tell from a match alone whether someone received payment.</p>
+      <p class="fine">In the saved ranking, 89 of the first 100 reviewers met the criteria. A match alone cannot establish payment.</p>
     </figure>
   </div>
+  <div class="trace-stats trace-performance">
+    <article>
+      <h3>3.44 seconds</h3>
+      <p>Median search time across five runs of 500 profiles each. The records were already loaded. Collecting pages from Amazon takes additional time.</p>
+    </article>
+    <article>
+      <h3>One count per reviewer</h3>
+      <p>The same count guides the search and ranks the results. There’s no classifier to train, review text to process or platform-wide graph to build.</p>
+    </article>
+  </div>
   <details class="lab-note">
-    <summary>How often did the pattern appear in the 2023 Amazon archive?</summary>
-    <p>We ran a separate analysis of 13,742,903 verified-purchase five-star reviews dated January 1 through September 14, 2023. <strong>12.2%</strong> met our criteria for repeated connections, a burst of reviews and activity across multiple products. That percentage describes a pattern in the data. It cannot tell us how many reviews were fake.</p>
+    <summary>How quickly did the search find the group?</summary>
+    <p>After 100 profiles, the adaptive search reached an average of 71.5% of the comparison group across five starts. Choosing profiles at random with the same budget reached 46.0%, a difference of 25.5 percentage points.</p>
+    <p>The 92.2% figure is from the main 500-profile run. The five offline searches took 3.16 to 4.39 seconds each. We timed the search itself, excluding data collection and preparation.</p>
+  </details>
+  <details class="lab-note">
+    <summary>What happened in the larger Amazon archive?</summary>
+    <p>We ran the search on 2.81 million eligible reviewer profiles in the 2023 archive, working in batches of 100 and opening each profile once. After loading the data, each of three offline runs took under 24 minutes.</p>
+    <p>In a separate analysis restricted to 13,742,903 verified-purchase five-star reviews dated January 1 through September 14, 2023, <strong>12.2%</strong> met our criteria for repeated connections, a burst of reviews and activity across products. This measures how common the pattern was. We cannot infer how many reviews were paid.</p>
     <a href="https://publictraces.net/results/2023/">Explore the archive results and change the thresholds ↗</a>
   </details>
 </section>
-<section class="design graph" id="algorithm">
-  <h2>How the search works</h2>
-  <p class="section-intro">The algorithm needs just the reviewer, product, date and star rating. It builds a small part of the network as it goes. An investigator can retrace every connection without training a classifier, reading review text or downloading the entire platform.</p>
-  <ol class="flow">
-    <li><h3>Start with one person</h3><p>Open a reviewer’s profile and list the products they gave five stars.</p></li>
-    <li><h3>Look for overlap</h3><p>On those product pages, find other people who also gave five stars within 28 days of that review.</p></li>
-    <li><h3>Track who returns</h3><p>Each eligible profile you open adds one point to everyone you find alongside it, even when they share several products.</p></li>
-    <li><h3>Choose where to look next</h3><p>Open the highest-scoring unseen profile within a preset cap. Repeat until you reach your limit on profiles.</p></li>
-  </ol>
-  <p class="fine">The cap keeps the search moving beyond heavily connected reviewers. Their scores can keep growing as more profiles reveal them.</p>
+<section class="design graph trace-platform" id="platform" aria-labelledby="platform-heading">
+  <p class="category">04 / The platform</p>
+  <h2 id="platform-heading">From a research algorithm to Public Traces</h2>
+  <p class="section-intro">I built <a href="https://publictraces.net/">Public Traces</a> so anyone can follow the evidence from a product page to the reviewers behind a burst.</p>
+  <dl class="trace-tools">
+    <div><dt><a href="#search-example">Interactive demo ↓</a></dt><dd>Explore a generated case, change the search settings and follow the dates behind each connection.</dd></div>
+    <div><dt><a href="https://publictraces.net/contribute/">Chrome investigator ↗</a></dt><dd>Start on a public Amazon page. Keep a local case with gaps in coverage marked, then export the evidence as JSON or the ranking as CSV.</dd></div>
+    <div><dt><a href="https://publictraces.net/results/2023/">Archive explorer ↗</a></dt><dd>See how the pattern varies across product categories and how the estimates change with the thresholds.</dd></div>
+  </dl>
 </section>
 <section class="lab graph" id="search-example" aria-labelledby="walk-heading">
   <header>
@@ -100,8 +207,7 @@
   <p class="fine diagram-note">These saved runs use the research algorithm with a selection cap of {{ examples.traces.score_cap }}. A longer time window changes who is connected and can change the path the algorithm follows.</p>
 </section>
 <section class="design graph" id="applications">
-  <h2>From a search algorithm to a browser tool</h2>
-  <p class="section-intro">I built the Public Traces browser extension so people can follow connections on public Amazon pages, inspect the dates and products behind them, and export a record of what they saw. Gaps in coverage stay visible.</p>
+  <h2>Who can use Public Traces?</h2>
   <dl class="audiences">
     <div><dt>Consumers</dt><dd>Before relying on a burst of glowing reviews, check whether the same people turn up together on unrelated products.</dd></div>
     <div><dt>Agencies</dt><dd>Prioritize which products or sellers to examine when complaints cover more listings than a team can inspect by hand.</dd></div>
@@ -113,11 +219,10 @@
     <a href="https://publictraces.net/contribute/">Get the investigator ↗</a>
     <a href="https://publictraces.net/research/">Research and results ↗</a>
   </nav>
-  <p class="fine source-note">Public Traces grew out of my research with Ali Tosyali, Ethan Feldman and Anol Bhattacherjee. Our earlier <a href="https://doi.org/10.1073/pnas.2211932119">PNAS paper</a> studied the networks around sellers who bought fake reviews.</p>
+  <p class="fine source-note">Public Traces grew out of <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5156231">my research with Ali Tosyali, Ethan Feldman and Anol Bhattacherjee</a>. Our earlier <a href="https://doi.org/10.1073/pnas.2211932119">PNAS paper</a> studied the networks around sellers who bought fake reviews.</p>
 </section>
 <aside class="experience" aria-label="Professional experience">
-  <p>Consulting experience.</p>
-  <p>Expert witness experience.</p>
+  <p>I also have consulting and expert witness experience.</p>
   <a href="https://publictraces.net/contact/">Contact me ↗</a>
 </aside>
 {% endblock %}
