@@ -109,9 +109,12 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
     assert study.select_one("#navigability #booking-label")
     assert "BOLD5000" in study.select_one(".transfer").get_text()
     assert "new viewers" in study.select_one('[data-adapter="shared"]').get_text().lower()
-    frames = [item["value"] for item in study.select('input[name="framing"]')]
-    assert frames == ["tight", "open"]
-    assert frames == [item["data-framing"] for item in study.select("[data-framing]")]
+    framing = study.select_one("#navigability .framing")
+    assert not framing.select("input, button")
+    assert "same guest room" in framing.figcaption.get_text()
+    assert len(framing.select('.framing-views svg[role="img"][aria-label]')) == 2
+    assert "same hotel at the same price" in study.select_one("#navigability").get_text()
+    assert "two listings" in study.select_one("#navigability details").get_text()
     assert not study.select("details[open]")
     predicted, measured = study.select(".area-chart")
     assert predicted.find_parent("details") and measured.find_parent("details")
@@ -124,29 +127,34 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
     assert len(study.select(".feature-grid span")) == 18
     assert [node.text for node in study.select(".scene")] == ["RSC", "PPA", "OPA"]
     assert [e.text for e in study.select("#navigability details strong")] == ["4.59", "4.00"]
-    assert "0.59" in study.select_one("#navigability > p > strong").get_text()
+    assert "0.59" in study.select_one("#navigability").get_text()
+    assert "more willing to book" in study.select_one("#navigability > p > strong").get_text()
     assert "1.7 percentage points" in study.select_one("#airbnb article > p > strong").get_text()
     assert study.select_one('#neuroad a[href="https://boldsignal.ai/science"]')
     assert not list(output.rglob("*.pdf"))
     assert not list(output.rglob("*.db"))
 
 
-def test_airbnb_gross_value_uses_the_reported_occupancy_gap(output: Path) -> None:
+def test_airbnb_annual_value_uses_the_reported_occupancy_gap(output: Path) -> None:
     study = BeautifulSoup(
         (output / "engineering/neurovit/index.html").read_bytes(), "html.parser"
     )
-    example = study.select_one("#airbnb .booking-value")
-    assert "Illustrative" in example.h3.text
-    assert "gross booking value" in example.select_one(".value-note").text
-    assert [i["value"] for i in example.select("input[checked]")] == ["200", "30"]
-    assert len(example.select("[data-rate][data-nights]")) == 9
-    for rate in (100, 200, 300):
-        for nights in (10, 20, 30):
-            case = example.select_one(f'[data-rate="{rate}"][data-nights="{nights}"]')
-            expected = f"${rate * nights * 0.017:.0f}"
-            assert case.select_one(".key-number").text.split()[0] == expected
-            assert f"{nights * 0.017:.2f} additional booked nights" in case.get_text()
-            assert f"${rate} per night" in case.get_text()
+    airbnb = study.select_one("#airbnb")
+    assert not airbnb.select("input, button, [data-rate], [data-nights]")
+    example = airbnb.select_one(".booking-value")
+    assert "Example for one listing" in example.h3.text
+    assert "across listings" in example.select_one(".value-note").text
+    headline = example.select_one(".key-number").get_text()
+    assert "more per year in gross booking value" in headline
+    nights = 12 * 30
+    rate = 200
+    extra = nights * 0.017
+    assert f"${rate}" in example.text and f"{nights} nights" in airbnb.text
+    assert f"{extra:.0f} extra booked nights" in airbnb.text
+    assert f"${round(rate * extra, -2):,.0f}" in headline
+    calculation = airbnb.select_one("details").get_text()
+    assert f"{extra:.2f} additional nights" in calculation
+    assert f"${rate * extra:,.0f}" in calculation
 
 
 def test_photo_lab_operates_on_local_pixels_only(output: Path) -> None:

@@ -14,35 +14,13 @@
     <article>
       <h3>Which hotel photos made the shortlist?</h3>
       <p>We asked people to shortlist hotels based on photos and prices. Then we ran the cover photos through NeuroViT to see which of the 18 predicted brain responses tracked their choices.</p>
-      <p>Hotels made the shortlist more often when their photos scored higher in three areas. We saw the same pattern for Airbnb occupancy. All three areas help us understand the layout of a place and find our way through it.</p>
-      <p>That gave us a question to test. <strong>Could guests picture themselves walking into the room and past the bed?</strong> We call that sense of how easy it looks to move through a space <em>perceived navigability</em>.</p>
+      <p>People shortlisted hotels more often when the model predicted stronger responses in three brain areas. We saw the same pattern in Airbnb occupancy.</p>
     </article>
-    <figure class="framing" aria-labelledby="framing-caption">
-      <fieldset class="options framing-choice">
-        <legend>Compare camera angles</legend>
-        <label><input type="radio" name="framing" value="tight"><span>Bed fills the frame</span></label>
-        <label><input type="radio" name="framing" value="open" checked><span>Path beside the bed</span></label>
-      </fieldset>
-      <div class="framing-views" aria-live="polite" aria-atomic="true">
-        <div data-framing="tight">
-          {% include "engineering/room-front.svg.j2" %}
-          <p>The bed fills the foreground. It’s hard to see where you could walk.</p>
-        </div>
-        <div data-framing="open">
-          <svg viewBox="0 0 600 350" role="img" aria-label="A wide view shows a clear path along the right side of the bed to the window.">
-            <use href="#room-sketch"/>
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M470 329Q449 282 464 238" stroke="#fff7df" stroke-width="9"/>
-              <path d="M470 329Q449 282 464 238" stroke="#20564e" stroke-width="4" stroke-dasharray="6 8"/>
-              <path d="M451 247L465 234 470 252" stroke="#fff7df" stroke-width="9"/>
-              <path d="M451 247L465 234 470 252" stroke="#20564e" stroke-width="4"/>
-            </g>
-          </svg>
-          <p>Step back and angle the camera. Now you can see how to get to the window.</p>
-        </div>
-      </div>
-      <figcaption id="framing-caption" class="fine">Illustrations of the framing difference in the hotel study.</figcaption>
-    </figure>
+    <article>
+      <h3>What did those three areas have in common?</h3>
+      <p>All three help us understand the layout of a place and find our way through it. That gave us a new question. <strong>Could guests picture themselves walking into the room and past the bed?</strong></p>
+      <p>We call that sense of how easy it looks to move through a space <em>perceived navigability</em>. We could test it by changing how we showed the room.</p>
+    </article>
   </div>
   <details class="lab-note study-check">
     <summary>How we checked the discovery</summary>
@@ -83,13 +61,35 @@
 </section>
 <section id="navigability" class="finding hotel-test" aria-labelledby="hotel-heading">
   <p class="category">03 / Randomized hotel experiment</p>
-  <h2 id="hotel-heading">When the space looked easier to navigate, people were more willing to book</h2>
-  <p>We randomly assigned people to see one of two versions of a hotel listing. Each had five photos, from the entrance to the guest room. People who saw the more navigable version rated their likelihood of booking right away <strong>0.59 points higher</strong> on a 0–10 scale.</p>
-  <p><strong>What I’d test on a real listing.</strong> Photograph the room from the doorway with a clear path past the bed. Compare that shot with a tighter crop at the same price and track completed bookings.</p>
+  <h2 id="hotel-heading">Same property, <span>same room,</span> <span>different angle</span></h2>
+  <p>Everyone saw the same hotel at the same price. We changed only the five photos in the listing.</p>
+  <figure class="framing" aria-labelledby="framing-caption">
+    <div class="framing-views">
+      <div>
+        {% include "engineering/room-front.svg.j2" %}
+        <p>The bed fills the frame.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 600 350" role="img" aria-label="A wide view shows a clear path along the right side of the bed to the window.">
+          <use href="#room-sketch"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M470 329Q449 282 464 238" stroke="#fff7df" stroke-width="9"/>
+            <path d="M470 329Q449 282 464 238" stroke="#20564e" stroke-width="4" stroke-dasharray="6 8"/>
+            <path d="M451 247L465 234 470 252" stroke="#fff7df" stroke-width="9"/>
+            <path d="M451 247L465 234 470 252" stroke="#20564e" stroke-width="4"/>
+          </g>
+        </svg>
+        <p>You can see where to walk.</p>
+      </div>
+    </div>
+    <figcaption id="framing-caption" class="fine">In these illustrations of the same guest room, only the camera moves.</figcaption>
+  </figure>
+  <p>When the rooms looked easier to move through, people were <strong>more willing to book the hotel</strong>. They rated their likelihood of booking right away 0.59 points higher on a 0–10 scale.</p>
   <details class="lab-note">
     <summary id="booking-label">Booking intention, experiment design and results</summary>
     <p>We randomly assigned 498 U.S. participants to the more navigable listing (250) or the less navigable listing (248). A pretest confirmed differences for all five photo pairs. Participants rated their likelihood of booking. They did not make reservations.</p>
     <p>Mean booking intention was <strong>4.59</strong> versus <strong>4.00</strong>, <i>t</i>(496) = 2.13, <i>p</i> = .034, Cohen’s <i>d</i> = 0.19. The other preregistered outcome, willingness to click for more details, averaged 7.81 versus 7.51, <i>t</i>(496) = 1.41, <i>p</i> = .160, <i>d</i> = 0.13.</p>
-    <p>The comparison tested two sets of photos. Framing, openness and other details varied together, so it cannot isolate the contribution of the guest room photo alone. <a href="https://aspredicted.org/ii4862.pdf">Preregistration #251964 ↗</a></p>
+    <p>The guest room, lobby, bar and entrance pairs came from the same hotel listing. For the entrance, we digitally added a parked car to one version. The bathroom photos came from two listings with similar interiors.</p>
+    <p>We varied all five photos together. The experiment cannot isolate the guest room’s contribution or separate navigability from other differences such as openness and lighting. <a href="https://aspredicted.org/ii4862.pdf">Preregistration #251964 ↗</a></p>
   </details>
 </section>

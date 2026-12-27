@@ -1,16 +1,17 @@
-{# The paper reports about 1.7 percentage points at mean occupancy. The prices
-   and nights below are scenarios, not estimates from the Airbnb sample. #}
+{# Only the occupancy difference is from Table 3. Keep the price and availability
+   assumptions from the original illustration and round the headline to $100. #}
 {% set occupancy_points = 1.7 %}
-{% set rates = (100, 200, 300) %}
-{% set nights = (10, 20, 30) %}
+{% set rate = 200 %}
+{% set annual_nights = 30 * 12 %}
+{% set extra_nights = annual_nights * occupancy_points / 100 %}
+{% set gross = rate * extra_nights %}
 <section class="design finding demand" id="airbnb" aria-labelledby="airbnb-heading">
   <p class="category">04 / Airbnb demand</p>
   <h2 id="airbnb-heading">What could higher occupancy be worth to a host?</h2>
   <div class="notes">
     <article>
-      <p>On Airbnb, we could look at actual bookings. Across 3,305 New York City listings, properties whose photos scored higher on those same three measures of scene layout had higher occupancy.</p>
-      <p>For the signal most closely tied to navigability, a one-standard-deviation increase corresponded to about <strong>{{ occupancy_points }} percentage points higher occupancy</strong>. That’s about half an extra booked night for a listing available 30 nights a month.</p>
-      <p>Hosts chose their own photos. We can put a dollar value on the observed difference, but we can’t say how much changing a photo would earn.</p>
+      <p>We checked actual bookings across 3,305 New York City Airbnb listings. Properties whose photos scored higher on the same three measures of scene layout had higher occupancy.</p>
+      <p>For the signal most closely tied to navigability, a one-standard-deviation difference corresponded to about <strong>{{ occupancy_points }} percentage points higher occupancy</strong>. For one listing available {{ annual_nights }} nights a year, that works out to roughly {{ "%.0f" | format(extra_nights) }} extra booked nights.</p>
       <details class="lab-note occupancy">
         <summary>How we estimated Airbnb demand</summary>
         <p>We averaged each feature over the photos displayed by each listing in each month. We estimated occupancy and price jointly by three-stage least squares using 27,886 property-months, accounting for property characteristics and other image features. We entered one standardized scene feature at a time. Their estimates overlap and should not be added.</p>
@@ -24,35 +25,13 @@
           </tbody>
         </table>
         <p>At the sample mean of 73% occupancy, the RSC and PPA estimates each correspond to about {{ occupancy_points }} percentage points. We use the rounded RSC estimate in the illustration. The model measures an association across listings and does not establish navigability as the reason for higher occupancy.</p>
+        <p>For the annual example, we assume {{ annual_nights }} available nights at ${{ rate }} each. The occupancy difference works out to {{ "%.2f" | format(extra_nights) }} additional nights, or ${{ "{:,.0f}".format(gross) }} in gross bookings before fees and expenses.</p>
       </details>
     </article>
-    <div class="booking-value" role="group" aria-labelledby="value-label">
-      <h3 id="value-label">Illustrative monthly difference</h3>
-      <p class="value-prompt">Choose a nightly rate and availability for one listing.</p>
-      <fieldset class="options">
-        <legend>Nightly rate</legend>
-        {% for rate in rates %}
-        <label><input type="radio" name="rate" value="{{ rate }}"{% if rate == 200 %} checked{% endif %}><span>${{ rate }}</span></label>
-        {% endfor %}
-      </fieldset>
-      <fieldset class="options">
-        <legend>Bookable nights</legend>
-        {% for count in nights %}
-        <label><input type="radio" name="nights" value="{{ count }}"{% if count == 30 %} checked{% endif %}><span>{{ count }}</span></label>
-        {% endfor %}
-      </fieldset>
-      <div class="amounts" aria-live="polite" aria-atomic="true">
-        {% for rate in rates %}
-        {% for count in nights %}
-        {% set extra_nights = count * occupancy_points / 100 %}
-        <div data-rate="{{ rate }}" data-nights="{{ count }}">
-          <p class="key-number">${{ "%.0f" | format(rate * extra_nights) }} <span>more per listing per month</span></p>
-          <p class="fine">{{ "%.2f" | format(extra_nights) }} additional booked nights × ${{ rate }} per night</p>
-        </div>
-        {% endfor %}
-        {% endfor %}
-      </div>
-      <p class="fine value-note">Approximate difference in gross booking value before fees and expenses. The rate and availability are illustrative assumptions.</p>
-    </div>
+    <aside class="booking-value" aria-labelledby="value-label">
+      <h3 id="value-label">Example for one listing at ${{ rate }} a night</h3>
+      <p class="key-number">About ${{ "{:,.0f}".format(gross | round(-2)) }} <span>more per year in gross booking value</span></p>
+      <p class="fine value-note">This illustrates the occupancy difference across listings. Hosts chose their own photos, so we can’t say how much changing a photo would earn.</p>
+    </aside>
   </div>
 </section>
