@@ -26,7 +26,10 @@ def make_config(tmp_path: Path) -> SiteConfig:
     return SiteConfig(
         repository_root=tmp_path,
         canonical_url="https://www.gijsovergoor.com",
-        routes=("", "research", "cv", "job-market"),
+        routes=(
+            "", "research", "cv", "engineering", "engineering/neurovit",
+            "engineering/knowledge-base", "engineering/public-traces", "job-market",
+        ),
         vault_root=vault,
         public_profile=vault / "tenure/public-profile.yaml",
         tenure_log=vault / "tenure/log.md",

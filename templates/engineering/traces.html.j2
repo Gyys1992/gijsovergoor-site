@@ -1,0 +1,94 @@
+{% extends "engineering/base.html.j2" %}
+{% block study %}
+<header class="eng-intro">
+  <h1>Public Traces</h1>
+  <p class="lede">I built a browser investigator and a research site to explore coordinated reviews. Starting with public ratings, dates, products and reviewers, the search follows people who keep appearing together.</p>
+  <a class="plain-link" href="https://publictraces.net/">Visit Public Traces ↗</a>
+</header>
+<section class="lab graph" aria-labelledby="count-heading">
+  <header>
+    <h2 id="count-heading">What counts as another lead?</h2>
+    <p>Mina gave four products five stars. Open up to three fictional profiles and change how close in time their five-star reviews must be to hers.</p>
+  </header>
+  <div class="controls">
+    <fieldset class="options">
+      <legend>Profiles opened</legend>
+      {% for opened in (1, 2, 3) %}
+      <label><input type="radio" name="opened" value="{{ opened }}"{% if opened == 3 %} checked{% endif %}><span>{{ opened }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="options">
+      <legend>Time window</legend>
+      {% for window in (7, 28, 56) %}
+      <label><input type="radio" name="window" value="{{ window }}"{% if window == 28 %} checked{% endif %}><span>±{{ window }} days</span></label>
+      {% endfor %}
+    </fieldset>
+  </div>
+  <div aria-live="polite" aria-atomic="true" class="count-output">
+    {% for case in examples.cases %}
+    <div data-window="{{ case.window }}" data-opened="{{ case.opened }}">
+      <div class="count-figure">
+        <div class="ledger">
+          {% for profile in case.profiles %}
+          <div class="entry {{ 'matched' if profile.matches else 'excluded' }}">
+            <b>{{ profile.name }}</b>
+            <div>
+              {% if profile.active %}
+                {% for pair in profile.pairs %}
+                <span>{{ pair.product }} · {{ pair.gap }} days apart{% if not pair.near %} <em>Outside window</em>{% endif %}</span>
+                {% endfor %}
+              {% else %}
+              <span>Unopened</span>
+              {% endif %}
+            </div>
+            <strong>{{ '+1' if profile.matches else '0' }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="counter">
+          <span>Mina’s count</span>
+          <strong>{{ case.count }}</strong>
+          <span>{{ case.pairs }} matching pairs<br>{{ case.count }} supporting profile{{ 's' if case.count != 1 }}</span>
+        </div>
+      </div>
+      <p class="observation"><strong>Two products, one point.</strong> Theo overlaps with Mina on both the lamp and the fan. Each profile contributes at most once.
+      {% if case.opened == 1 %}Open a second profile to see whether Noa adds another point.
+      {% elif case.window == 7 %}Noa’s kettle review falls 19 days away. Widen the window to include it.
+      {% elif case.opened == 2 %}Noa adds a point for the kettle. Open the third profile to check the clock.
+      {% elif case.window == 28 %}The clock reviews fall 36 days apart. Change the window to ±56 days to include Iris.
+      {% else %}All three profiles now contribute. The count changes because the time rule changed.
+      {% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <details class="lab-note">
+    <summary>Check the inputs and assumptions</summary>
+    <p>These 11 fictional reviews use day numbers on the same calendar. All three profiles have at least two five-star reviews. Noa also rated the lamp four stars, so that pair is excluded. The example fixes the order of profiles to isolate the counting rule.</p>
+    <a href="{{ static_url('examples/reviews.csv') }}" download>Download the 11 reviews (CSV)</a>
+  </details>
+</section>
+<section class="design">
+  <h2>How the search chooses whom to inspect</h2>
+  <ol class="flow">
+    <li><h3>Open a profile</h3><p>The search starts from one reviewer. Each profile it opens spends one unit of a fixed budget.</p></li>
+    <li><h3>Find neighbors</h3><p>For each five-star review, look up other five-star reviews of that product within the time window.</p></li>
+    <li><h3>Record the evidence</h3><p>Keep each pair of dates and its product. Count each neighbor once per qualifying profile, even across products.</p></li>
+    <li><h3>Follow a lead</h3><p>Open the unexamined reviewer with the highest positive count within the selection cap. A reviewer’s count can keep growing above it.</p></li>
+  </ol>
+  <a class="plain-link" href="https://publictraces.net/explore/#count-path">Follow a full investigation ↗</a>
+</section>
+<section class="notes">
+  <article>
+    <h2>What I built</h2>
+    <p>I connected our research method to a browser extension and a Python workflow for replaying the evidence. A reviewer can appear on multiple product pages. The investigator keeps the underlying observations and flags gaps in coverage.</p>
+    <p>The public site serves precomputed examples. The extension lets users inspect and export their cases locally.</p>
+    <p class="fine">Research with Ali Tosyali, Ethan Feldman and Anol Bhattacherjee. <a href="https://publictraces.net/research/">Read about the method and paper ↗</a></p>
+  </article>
+  <article>
+    <h2>What overlap can tell us</h2>
+    <p>A product launch or a community of enthusiasts can also produce a burst of similar reviews. A high count is a lead to investigate. It cannot establish that a person was paid.</p>
+    <p>Our archive analysis covered 13,742,903 verified-purchase five-star reviews in the Amazon Reviews 2023 dataset from January 1 through September 14, 2023. The results explorer shows how the measured pattern changes with the thresholds.</p>
+    <a class="plain-link" href="https://publictraces.net/results/2023/">Explore the archive results ↗</a>
+  </article>
+</section>
+{% endblock %}

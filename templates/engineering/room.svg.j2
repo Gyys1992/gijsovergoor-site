@@ -1,0 +1,69 @@
+{# An original perspective sketch. The wider composition leaves a route past the bed. #}
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" focusable="false">
+  <defs>
+    <linearGradient id="wall" x2="1" y2=".3"><stop stop-color="#e1cbb2"/><stop offset="1" stop-color="#f8ead5"/></linearGradient>
+    <linearGradient id="floor" x2=".15" y2="1"><stop stop-color="#c69d79"/><stop offset="1" stop-color="#976854"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a4c7ce"/><stop offset="1" stop-color="#e0e3cf"/></linearGradient>
+    <linearGradient id="sheet" x2="0" y2="1"><stop stop-color="#fffaf1"/><stop offset="1" stop-color="#e7ddd2"/></linearGradient>
+    <clipPath id="window"><path d="M400 51h159v154H400z"/></clipPath>
+  <g id="room-sketch">
+  <path fill="#f4e7d4" d="M0 0H600V350H0z"/>
+  <path fill="#e1ccbb" d="M0 0H600L570 33H94Z"/>
+  <path fill="url(#wall)" d="M94 33H570V218H94Z"/>
+  <path fill="#bfa496" d="M0 0 94 33V218L0 304Z"/>
+  <path fill="#e5cbb1" d="M570 33 600 0V292L570 218Z"/>
+  <path fill="url(#floor)" d="M0 304 94 215H570L600 292V350H0Z"/>
+  <g fill="none" stroke="#825c47" opacity=".55">
+    {% for n in range(10) %}<path d="M{{ 102 + n*52 }} 216 L{{ -150 + n*100 }} 350"/>{% endfor %}
+    <path d="M78 232H576M52 255H585M13 294H600M0 336H600"/>
+  </g>
+  <path d="M94 213H570V220H94Z" fill="#795240"/>
+  <path fill="#644942" d="M391 44h175v176H391z"/>
+  <g clip-path="url(#window)">
+    <path fill="url(#glass)" d="M400 51h159v154H400z"/>
+    <circle cx="520" cy="89" r="21" fill="#f8e7bc"/>
+    <path fill="#86a7a3" d="M396 144 442 106 502 139 550 105 565 120V212H396Z"/>
+    <path fill="#608583" d="M395 153 431 134 474 153 521 133 566 149V207H395Z"/>
+    <path fill="#adc7bd" d="M395 160H562V208H395Z"/>
+    <path d="M409 170H463M475 167H514M420 189H502M488 179H550" stroke="#e0e8db" stroke-width="2"/>
+    {% for x,h in [(415,95),(434,132),(541,123),(552,142),(528,150)] %}
+    <path d="M{{ x }} {{ h }} l-8 29h4l-9 23h6l-10 23h15v46h4v-46h15l-10-23h6l-9-23h4Z" fill="#375952"/>
+    {% endfor %}
+  </g>
+  <path d="M477 51V206M398 131H559" stroke="#775143" stroke-width="5"/>
+  <path d="M340 38H576" stroke="#4d3936" stroke-width="4"/>
+  <path fill="#9b644f" d="M350 39H411L401 228H344Z"/>
+  <path fill="#c48861" d="M369 39H385L389 228H357ZM397 39H405L398 228H395Z"/>
+  <path fill="#9b644f" d="M550 39H574L595 248H550Z"/>
+  <path fill="#c48861" d="M556 39H565L576 239H555Z"/>
+  <path d="M110 108H332V215H110Z" fill="#694537"/>
+  <path d="M116 114H326V202H116Z" fill="#936250"/>
+  <path d="M132 119V193M153 119V193M174 119V193M195 119V193M216 119V193M237 119V193M258 119V193M279 119V193M300 119V193" stroke="#7c5347" stroke-width="2"/>
+  <path fill="#7b5443" d="M181 46H267V100H181Z"/>
+  <path fill="#fff5df" d="M185 50H263V96H185Z"/>
+  <circle cx="228" cy="72" r="15" fill="#ce8058"/>
+  <path d="M194 85Q211 63 234 80L254 71V89H194Z" fill="#4d756e"/>
+  <path d="M319 174H367L388 184V222H321Z" fill="#6a483b"/>
+  <path d="M317 174H367L388 183H315Z" fill="#b68764"/>
+  <path d="M322 187H385V211H322Z" fill="#895d4b"/>
+  <path d="M348 196H358" stroke="#d8b18b" stroke-width="2"/>
+  <path d="M350 174V142M337 174H363" stroke="#4a3d39" stroke-width="4"/>
+  <path d="M336 118H364L373 146H327Z" fill="#fff0c9"/>
+  <path d="M317 218 419 350H0V300L120 218Z" fill="#6e574f" opacity=".48"/>
+  <path d="M0 259 335 218 384 316 0 337Z" fill="#613f36"/>
+  <path d="M109 166H314L383 269 0 289V266Z" fill="url(#sheet)"/>
+  <path d="M105 137Q146 132 204 139L215 177H91Z" fill="#fbf5e9"/>
+  <path d="M215 139Q264 132 306 139L325 179H213Z" fill="#fffaf1"/>
+  <path d="M88 178 126 158 210 177 269 162 339 189 0 281Z" fill="#e7ddd1"/>
+  <path d="M126 153H188L194 185 110 189Z" fill="#567c76"/>
+  <path d="M222 151H283L294 184 218 186Z" fill="#4b6f6b"/>
+  <path d="M165 165H243L251 194H156Z" fill="#c47b55"/>
+  <path fill="url(#sheet)" d="M73 190 323 182Q339 181 344 202L388 276 383 308 0 322V265Z"/>
+  <path d="M51 214 345 207 363 239 25 253Z" fill="#fef9ee"/>
+  <path d="M15 239 366 229 392 276 387 303 0 315V265Z" fill="#6a928b"/>
+  <path d="M0 276 390 265 392 280 387 303 0 315Z" fill="#50736d"/>
+  <path d="M0 258 382 248M0 268 386 258M0 299 390 287" stroke="#a4bdb1" stroke-width="3"/>
+  <path d="M392 350 436 216H501L525 350Z" fill="#ffedbd" opacity=".23"/>
+  </g>
+  </defs>
+</svg>

@@ -1,0 +1,28 @@
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="trace-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle fill="currentColor" opacity=".29" cx="1" cy="1" r=".8"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#trace-grid)"/>
+  <g stroke="currentColor" fill="none">
+    <g stroke-width="1.35" opacity=".6">
+      <path d="M45 122 89 53 139 103 45 122 104 164 139 103 198 163 104 164M89 53 181 37 139 103 250 58 181 37M198 163 260 113 322 167 387 105 419 167 481 129 387 105 445 45 481 129M322 167 419 167M387 105 339 37 445 45M250 58 339 37 260 113 387 105M198 163 322 167"/>
+    </g>
+    <g stroke-dasharray="3 4" opacity=".6">
+      <ellipse cx="139" cy="103" rx="115" ry="84"/>
+      <ellipse cx="387" cy="105" rx="112" ry="84"/>
+    </g>
+    <path stroke-width="3" d="M139 103 260 113 387 105M250 58 260 113 198 163M260 113 322 167"/>
+    {% for x,y in [(45,122),(89,53),(104,164),(181,37),(339,37),(445,45),(481,129),(419,167)] %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="7" fill="#fbf7eb" stroke-width="1.8"/>
+    {% endfor %}
+    {% for x,y in [(139,103),(250,58),(387,105),(198,163),(322,167)] %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="12" fill="currentColor" stroke="#dbe7df" stroke-width="3"/>
+    {% endfor %}
+    <circle cx="260" cy="113" r="32" fill="#f7f0e3" stroke-width="2"/>
+    <circle cx="260" cy="113" r="22" fill="currentColor"/>
+    <circle cx="260" cy="107" r="6" fill="#fbf7eb"/>
+    <path d="M249 123Q260 104 271 123Z" fill="#fbf7eb" stroke="none"/>
+  </g>
+</svg>

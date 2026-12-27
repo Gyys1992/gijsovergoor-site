@@ -1,0 +1,31 @@
+{% extends "base.html.j2" %}
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ static_url('css/engineering.css') }}">
+{% endblock %}
+{% block content %}
+  {% if route != 'engineering' %}
+  <p class="crumb"><a href="{{ url_for('engineering') }}"><span aria-hidden="true">←</span> ML Engineering</a></p>
+  {% endif %}
+  {% block study %}{% endblock %}
+  {% if route != 'engineering/neurovit' %}
+  <aside class="reproduce" aria-label="Reproduce the examples">
+    <div>
+      <h2>Run the examples in Python</h2>
+      <p>Unzip the files and run <code>python replay.py</code> with Python 3.10 or later. The script replays the saved rankings and counts the overlaps in a fictional review dataset. It runs offline with the standard library.</p>
+    </div>
+    <a class="download" href="{{ static_url('examples/examples.zip') }}" download="overgoor-ml-examples.zip">Download examples <span>ZIP ↓</span></a>
+  </aside>
+  {% endif %}
+  {% if route != 'engineering' %}
+  <nav class="study-links" aria-label="Other projects">
+    <a href="{{ url_for('engineering') }}">All ML engineering projects</a>
+    {% if route == 'engineering/knowledge-base' %}
+    <a href="{{ url_for('engineering/public-traces') }}">Public Traces →</a>
+    {% elif route == 'engineering/neurovit' %}
+    <a href="{{ url_for('engineering/knowledge-base') }}">Marketing Knowledge Base →</a>
+    {% else %}
+    <a href="{{ url_for('engineering/neurovit') }}">NeuroViT →</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="rank-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle fill="currentColor" opacity=".26" cx="1" cy="1" r=".8"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#rank-grid)"/>
+  <g transform="translate(40 27)" stroke="currentColor" stroke-width="1.35" fill="#fcf5e8">
+    {% for x,y in [(0,30),(15,15),(30,0)] %}
+    <g transform="translate({{ x }} {{ y }})">
+      <path d="M0 0H116L138 22V127H0Z"/>
+      <path d="M116 0V22H138" fill="#e6b9a0"/>
+      <path d="M15 20H76M15 27H93" stroke-width="3.5"/>
+      <path d="M15 43H119M15 50H109M15 57H122M15 64H87M15 79H119M15 86H110M15 93H123M15 100H76M15 113H45" opacity=".55"/>
+    </g>
+    {% endfor %}
+    <path d="M43 50H87M43 86H108" stroke="#e8a078" stroke-width="7" opacity=".8"/>
+    <path d="M43 50H87M43 86H108" stroke-width="1.3"/>
+    <circle cx="164" cy="75" r="42" fill="#fcf5e8" stroke-width="5"/>
+    <path d="M194 105 226 137" stroke-width="11" stroke-linecap="round"/>
+    <path d="M141 65H187M141 75H174M141 85H182" stroke-width="3" stroke-linecap="round"/>
+    <path d="M141 75H174" stroke="#d7855f" stroke-width="5"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.6" fill="none">
+    <path d="M260 102C305 102 294 54 350 54M260 102H350M260 102C305 102 294 150 350 150" stroke-dasharray="3 4"/>
+    {% for y, length in [(54,81),(102,56),(150,32)] %}
+    <circle cx="350" cy="{{ y }}" r="11" fill="#fcf5e8"/>
+    <circle cx="350" cy="{{ y }}" r="4.5" fill="currentColor"/>
+    <path d="M375 {{ y }}h90" stroke-width="10" opacity=".15"/>
+    <path d="M375 {{ y }}h{{ length }}" stroke-width="10"/>
+    {% endfor %}
+  </g>
+</svg>

@@ -19,13 +19,17 @@ def test_validation_passes_for_complete_generated_site(tmp_path: Path) -> None:
     report = validate_site(config)
 
     assert report.errors == ()
-    # Routes are the four navigable pages from config/site.yaml. /bio is a
+    # Routes are the navigable pages from config/site.yaml. /bio is a
     # noindex meta-refresh redirect stub built by build.py's
     # _write_redirect, not a config route, so it is not part of
     # report.routes — but it is still generated here and still scanned by
     # validate_site (see the two redirect-stub tests below), just exempt
     # from the metadata checks that only apply to real templated pages.
-    assert set(report.routes) == {"", "research", "cv", "job-market"}
+    assert set(report.routes) == {
+        "", "research", "cv", "job-market",
+        "engineering", "engineering/neurovit", "engineering/knowledge-base",
+        "engineering/public-traces",
+    }
 
 
 def test_validation_fails_on_private_output_token(tmp_path: Path) -> None:

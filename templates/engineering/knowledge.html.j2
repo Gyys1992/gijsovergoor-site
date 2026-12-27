@@ -1,0 +1,97 @@
+{% extends "engineering/base.html.j2" %}
+{% block study %}
+<header class="eng-intro">
+  <h1>Marketing Knowledge Base</h1>
+  <p class="lede">I wanted to find papers even when I didn’t know the words their authors used. I built a local search engine that pairs keyword search with embeddings and lets me check a result against the original passage.</p>
+</header>
+<section class="lab search" aria-labelledby="search-heading">
+  <header>
+    <h2 id="search-heading">Compare the rankings</h2>
+    <p>Choose a saved search, then change the ranking method. Each list shows three results from the same 3,285 papers.</p>
+  </header>
+  <fieldset class="options subjects">
+    <legend>Question</legend>
+    {% for q in examples.questions %}
+    <label><input type="radio" name="question" value="q{{ loop.index }}"{% if loop.first %} checked{% endif %}><span>{{ q.label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="query-area">
+    {% for q in examples.questions %}
+    <p class="question" data-q="q{{ loop.index }}">{{ q.query }}</p>
+    {% endfor %}
+  </div>
+  <fieldset class="options">
+    <legend>Rank by</legend>
+    {% for key,label in [('hybrid','Hybrid'),('fts','Keyword'),('vector','Vector')] %}
+    <label><input type="radio" name="method" value="{{ key }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="rank-output" aria-live="polite" aria-atomic="true">
+    {% for q in examples.questions %}
+    <div data-q="q{{ loop.index }}">
+      {% for method in ['hybrid','fts','vector'] %}
+      <ol data-method="{{ method }}" class="results" aria-label="Top three papers">
+        {% for paper in q[method] %}
+        <li>
+          <span class="position" aria-hidden="true">0{{ loop.index }}</span>
+          <div class="paper">
+            <a href="https://doi.org/{{ paper.doi | e }}">{{ paper.title | e }}</a>
+            <p>{{ paper.journal | e }} · {{ paper.year }} <span class="cite">{{ paper.cite_key | e }}</span></p>
+          </div>
+          <div class="rank-metric">
+            {% if method == 'hybrid' %}
+            <span>Keyword <b>#{{ paper.fts_rank }}</b></span><span>Vector <b>#{{ paper.vector_rank }}</b></span>
+            {% elif method == 'vector' %}
+            <span>Cosine <b>{{ '%.3f' | format(paper.cosine) }}</b></span><span>{{ paper.matched_focus | capitalize }}</span>
+            {% else %}
+            <span>Vector <b>#{{ paper.vector_rank }}</b></span><span>Hybrid <b>#{{ paper.hybrid_rank }}</b></span>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% endfor %}
+      <p class="observation">
+        {% if loop.index == 1 %}
+        <strong>Watch the word “zapping.”</strong> The question uses “switch channels.” Becker’s paper ranks fourth by keyword, first by vector similarity and second when the two lists are combined.
+        {% elif loop.index == 2 %}
+        <strong>Watch who is doing the detecting.</strong> The hybrid list opens with a paper on detecting buyers of reviews. The question asks about customers judging a review. A related title can still answer a different question.
+        {% else %}
+        <strong>Watch the second result.</strong> Both methods put the same paper first. The paper on product aesthetics ranks second by keyword and tenth by vector similarity.
+        {% endif %}
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+  <details class="lab-note">
+    <summary>How the scores work</summary>
+    <p>SQLite FTS5 ranks matches to the content words using BM25. MiniLM encodes the question as a 384-dimensional vector. Each paper takes the cosine similarity of its closest indexed section. The vector view names that section.</p>
+    <p>For hybrid search, I keep the first 100 papers from each list. Each appearance adds <code>1 / (10 + rank)</code>. A paper ranked fourth and first gets <code>1/14 + 1/11 ≈ 0.1623</code>. A missing rank contributes zero. I check the paper itself before using it to support a claim.</p>
+  </details>
+</section>
+<section class="design">
+  <h2>From a journal alert to a source passage</h2>
+  <ol class="flow">
+    <li><h3>Discover</h3><p>A weekly check finds new journal records. I keep titles and abstracts separate from papers I have processed.</p></li>
+    <li><h3>Index</h3><p>I group each paper into up to five sections. Hashes identify what changed so the refresh can reuse unchanged vectors.</p></li>
+    <li><h3>Retrieve</h3><p>A Python service combines the two rankings. I use it from the command line or through read-only Model Context Protocol tools.</p></li>
+    <li><h3>Verify</h3><p>I follow the citation key back to the full text. Line numbers and a content hash let me check the passage again.</p></li>
+  </ol>
+</section>
+<section class="notes">
+  <article>
+    <h2>What a single vector was missing</h2>
+    <p>Of 3,285 methods entries, 2,686 exceeded the encoder’s 256-token window. Truncating each one could discard the detail I was looking for.</p>
+    <p>I now encode every window and combine the normalized vectors, weighting each by its token count. The database still stores one vector per section. A regression test checks that two inputs with the same opening and different endings produce different embeddings.</p>
+  </article>
+  <article>
+    <h2>What I measured</h2>
+    <dl class="numbers">
+      <div><dt>Median query</dt><dd>285 ms</dd></div>
+      <div><dt>95th percentile</dt><dd>345 ms</dd></div>
+    </dl>
+    <p>I ran the three questions above 20 times each in shuffled order on an ARM64 Mac. Each call returned ten results, with MiniLM already loaded and four CPU threads. The timing includes the local database reads, encoding and ranking.</p>
+    <p class="fine">27 December 2026 · 16,414 paper section vectors. The separate 6,036 discovery vectors were excluded. Measuring relevance would require independent judgments on new questions.</p>
+  </article>
+</section>
+{% endblock %}

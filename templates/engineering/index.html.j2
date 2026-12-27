@@ -1,0 +1,39 @@
+{% extends "engineering/base.html.j2" %}
+{% block study %}
+<header class="eng-intro">
+  <h1>ML Engineering</h1>
+  <p class="lede">I’m a marketing professor at SMU. I build and test machine learning systems for image analysis, literature search and platform integrity.</p>
+</header>
+<div class="projects">
+  <article class="project vision">
+    <a class="project-link" href="{{ url_for('engineering/neurovit') }}">
+      {% include 'engineering/vision.svg.j2' %}
+      <p class="category">Computer vision &amp; neuroscience</p>
+      <h2>NeuroViT</h2>
+      <p>Can a photo make a hotel room look easier to move through? A model we trained on brain responses led us to test how that affects booking intentions.</p>
+      <span class="project-action">Explore the architecture <span aria-hidden="true">→</span></span>
+    </a>
+    <p class="stack">DINOv2 <span>·</span> fMRI <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#neuroad">NeuroAd &amp; BoldSignal</a></p>
+  </article>
+  <article class="project search">
+    <a class="project-link" href="{{ url_for('engineering/knowledge-base') }}">
+      {% include 'engineering/ranks.svg.j2' %}
+      <p class="category">Information retrieval</p>
+      <h2>Knowledge Base</h2>
+      <p>Researchers describe the same idea in different terms. I built a local search engine that combines keyword and vector search across 3,285 papers.</p>
+      <span class="project-action">Compare search results <span aria-hidden="true">→</span></span>
+    </a>
+    <p class="stack">Python <span>·</span> SQLite FTS5 <span>·</span> PyTorch <span>·</span> MiniLM</p>
+  </article>
+  <article class="project graph">
+    <a class="project-link" href="{{ url_for('engineering/public-traces') }}">
+      {% include 'engineering/network.svg.j2' %}
+      <p class="category">Graph search &amp; platform integrity</p>
+      <h2>Public Traces</h2>
+      <p>What can an outsider learn about coordinated reviews? I built a tool that follows reviewers across products and shows the evidence behind each count.</p>
+      <span class="project-action">Trace a reviewer <span aria-hidden="true">→</span></span>
+    </a>
+    <p class="stack">Python <span>·</span> pandas <span>·</span> Django <span>·</span> Browser extension</p>
+  </article>
+</div>
+{% endblock %}

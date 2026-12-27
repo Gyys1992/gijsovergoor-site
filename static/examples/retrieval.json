@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-27",
+  "papers_searched": 3285,
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2@c9745ed1d9f207416be6d2e6f8de32d1f16199bf/chunked-mean-l2-v2/256tokens/384d",
+  "k": 10,
+  "candidate_depth": 100,
+  "questions": [
+    {
+      "label": "TV advertising",
+      "query": "When do viewers switch channels or leave the room during TV commercials?",
+      "papers": [
+        {
+          "cite_key": "McGranaghan2022",
+          "title": "How Viewer Tuning, Presence, and Attention Respond to Ad Content and Predict Brand Search Lift",
+          "doi": "10.1287/mksc.2021.1344",
+          "journal": "Marketing Science",
+          "year": 2022,
+          "fts_rank": 1,
+          "vector_rank": 2,
+          "matched_focus": "summary",
+          "cosine": 0.542379,
+          "hybrid_rank": 1
+        },
+        {
+          "cite_key": "Becker2023",
+          "title": "The Effect of Content on Zapping in TV Advertising",
+          "doi": "10.1177/00222429221105818",
+          "journal": "Journal of Marketing",
+          "year": 2023,
+          "fts_rank": 4,
+          "vector_rank": 1,
+          "matched_focus": "summary",
+          "cosine": 0.565349,
+          "hybrid_rank": 2
+        },
+        {
+          "cite_key": "Yang2022a",
+          "title": "High-Energy Ad Content: A Large-Scale Investigation of TV Commercials",
+          "doi": "10.1177/00222437211067802",
+          "journal": "Journal of Marketing Research",
+          "year": 2022,
+          "fts_rank": 2,
+          "vector_rank": 16,
+          "matched_focus": "gaps",
+          "cosine": 0.455845,
+          "hybrid_rank": 3
+        },
+        {
+          "cite_key": "Lambrecht2024",
+          "title": "TV Advertising and Online Sales: A Case Study of Intertemporal Substitution Effects for an Online Travel Platform",
+          "doi": "10.1177/00222437231180171",
+          "journal": "Journal of Marketing Research",
+          "year": 2024,
+          "fts_rank": 29,
+          "vector_rank": 3,
+          "matched_focus": "topics",
+          "cosine": 0.530343,
+          "hybrid_rank": 5
+        },
+        {
+          "cite_key": "Zhao2023c",
+          "title": "Direct and Indirect Spillovers from Content Providers’ Switching: Evidence from Online Livestreaming",
+          "doi": "10.1287/isre.2022.1160",
+          "journal": "Information Systems Research",
+          "year": 2023,
+          "fts_rank": 3,
+          "vector_rank": 35,
+          "matched_focus": "topics",
+          "cosine": 0.412605,
+          "hybrid_rank": 6
+        }
+      ]
+    },
+    {
+      "label": "Fake reviews",
+      "query": "Can customers tell when a review is fake?",
+      "papers": [
+        {
+          "cite_key": "He2022a",
+          "title": "Detecting fake-review buyers using network structure: Direct evidence from Amazon",
+          "doi": "10.1073/pnas.2211932119",
+          "journal": "Proceedings of the National Academy of Sciences",
+          "year": 2022,
+          "fts_rank": 1,
+          "vector_rank": 3,
+          "matched_focus": "gaps",
+          "cosine": 0.584474,
+          "hybrid_rank": 1
+        },
+        {
+          "cite_key": "Yin2026e",
+          "title": "The Illusion of Authenticity in Online Reviews: Truth Bias and the Role of Valence",
+          "doi": "10.1287/isre.2023.0339",
+          "journal": "Information Systems Research",
+          "year": 2026,
+          "fts_rank": 5,
+          "vector_rank": 1,
+          "matched_focus": "findings",
+          "cosine": 0.61096,
+          "hybrid_rank": 2
+        },
+        {
+          "cite_key": "He2022",
+          "title": "The Market for Fake Reviews",
+          "doi": "10.1287/mksc.2022.1353",
+          "journal": "Marketing Science",
+          "year": 2022,
+          "fts_rank": 3,
+          "vector_rank": 5,
+          "matched_focus": "summary",
+          "cosine": 0.558543,
+          "hybrid_rank": 3
+        },
+        {
+          "cite_key": "Adamopoulos2024",
+          "title": "The Spillover Effect of Fraudulent Reviews on Product Recommendations",
+          "doi": "10.1287/mnsc.2021.02612",
+          "journal": "Management Science",
+          "year": 2024,
+          "fts_rank": 8,
+          "vector_rank": 2,
+          "matched_focus": "summary",
+          "cosine": 0.59237,
+          "hybrid_rank": 4
+        },
+        {
+          "cite_key": "Moon2021",
+          "title": "Content analysis of fake consumer reviews by survey-based text categorization",
+          "doi": "10.1016/j.ijresmar.2020.08.001",
+          "journal": "International Journal of Research in Marketing",
+          "year": 2021,
+          "fts_rank": 2,
+          "vector_rank": 8,
+          "matched_focus": "gaps",
+          "cosine": 0.553225,
+          "hybrid_rank": 5
+        }
+      ]
+    },
+    {
+      "label": "Visual design",
+      "query": "How does visual complexity influence advertising effectiveness?",
+      "papers": [
+        {
+          "cite_key": "Chen2025c",
+          "title": "Visual complexity, brand gender, and ad effectiveness",
+          "doi": "10.1016/j.ijresmar.2024.09.004",
+          "journal": "International Journal of Research in Marketing",
+          "year": 2025,
+          "fts_rank": 1,
+          "vector_rank": 1,
+          "matched_focus": "topics",
+          "cosine": 0.734293,
+          "hybrid_rank": 1
+        },
+        {
+          "cite_key": "Peng2025",
+          "title": "A Meta-Analysis of Product Visual Aesthetics",
+          "doi": "10.1177/00222429251356484",
+          "journal": "Journal of Marketing",
+          "year": 2025,
+          "fts_rank": 2,
+          "vector_rank": 10,
+          "matched_focus": "gaps",
+          "cosine": 0.59275,
+          "hybrid_rank": 2
+        },
+        {
+          "cite_key": "Bashirzadeh2022",
+          "title": "How rich is too rich? Visual design elements in digital marketing communications",
+          "doi": "10.1016/j.ijresmar.2021.06.008",
+          "journal": "International Journal of Research in Marketing",
+          "year": 2022,
+          "fts_rank": 14,
+          "vector_rank": 2,
+          "matched_focus": "topics",
+          "cosine": 0.639826,
+          "hybrid_rank": 3
+        },
+        {
+          "cite_key": "Overgoor2022",
+          "title": "Simplicity is not key: Understanding firm-generated social media images and consumer liking",
+          "doi": "10.1016/j.ijresmar.2021.12.005",
+          "journal": "International Journal of Research in Marketing",
+          "year": 2022,
+          "fts_rank": 18,
+          "vector_rank": 3,
+          "matched_focus": "topics",
+          "cosine": 0.6326,
+          "hybrid_rank": 6
+        },
+        {
+          "cite_key": "Ye2026",
+          "title": "AdGazer: Improving Contextual Advertising with Theory-Informed Machine Learning",
+          "doi": "10.1177/00222429251396114",
+          "journal": "Journal of Marketing",
+          "year": 2026,
+          "fts_rank": 3,
+          "vector_rank": 88,
+          "matched_focus": "topics",
+          "cosine": 0.501095,
+          "hybrid_rank": 8
+        }
+      ]
+    }
+  ]
+}

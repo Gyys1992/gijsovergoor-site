@@ -1,0 +1,134 @@
+{% extends "engineering/base.html.j2" %}
+{% block study %}
+{% include 'engineering/room.svg.j2' %}
+<header class="eng-intro">
+  <h1>NeuroViT</h1>
+  <p class="lede">Can you picture yourself walking into this hotel room? We built a vision transformer that predicts how the visual cortex responds to an image. The features it learned led us to test whether the way a room is photographed changes people’s intention to book.</p>
+  <a class="plain-link" href="#navigability">See the hotel experiment ↓</a>
+</header>
+<section class="lab vision" aria-labelledby="model-heading">
+  <header>
+    <h2 id="model-heading">From one image to 18 features</h2>
+    <p>Select a stage to follow the image through NeuroViT. We use measured brain responses during training. A new photograph is all the trained model needs.</p>
+  </header>
+  <fieldset class="options stages">
+    <legend class="hidden-label">Architecture stage</legend>
+    {% for key, label in [('patches','Image patches'),('layers','DINOv2 layers'),('regions','Brain regions'),('features','18 features')] %}
+    <label><input type="radio" name="stage" value="{{ key }}"{% if loop.first %} checked{% endif %}><span><b>0{{ loop.index }}</b>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="model-display" aria-live="polite">
+    <article data-stage="patches">
+      <div class="model-graphic">
+        <svg viewBox="0 0 600 350" aria-hidden="true"><use href="#room-sketch"/></svg>
+        <span class="patch-grid"></span>
+      </div>
+      <div>
+        <p class="category">01 / Input</p>
+        <h3>Where could you walk?</h3>
+        <p>The bed fills much of the image. The strip of floor beside it gives you a sense of how to move through the room.</p>
+        <p>DINOv2 divides the image into patches. It represents each patch and the image as a whole, keeping information about both local details and the wider scene.</p>
+      </div>
+    </article>
+    <article data-stage="layers">
+      <div class="model-graphic">
+        {% include 'engineering/layers.svg.j2' %}
+      </div>
+      <div>
+        <p class="category">02 / Frozen backbone</p>
+        <h3>Read five layers in one pass.</h3>
+        <p>We keep DINOv2’s weights fixed and take patch and whole-image vectors from layers 2, 4, 6, 8 and 10. Each vector has 768 values.</p>
+        <p>Earlier layers capture local structure such as edges and textures. Deeper layers combine details into representations of objects and scenes.</p>
+      </div>
+    </article>
+    <article data-stage="regions">
+      <div class="model-graphic">
+        {% include 'engineering/regions.svg.j2' %}
+      </div>
+      <div>
+        <p class="category">03 / Learned spatial attention</p>
+        <h3>Each region learns where to look.</h3>
+        <p>For each of 38 brain regions, the model learns which patches matter in each layer and how to combine the layers. It predicts activity at 25,683 locations on the cortical surface.</p>
+        <p>We trained these mappings using fMRI recordings from eight participants in the Natural Scenes Dataset. Small participant-specific adjustments account for individual differences during training.</p>
+      </div>
+    </article>
+    <article data-stage="features">
+      <div class="model-graphic feature-grid">
+        {% for label in ['V1–V3d L','V1–V3d R','V1–V3v L','V1–V3v R','hV4','RSC','PPA','OPA','EBA','FBA1','FBA2','OFA','FFA1','FFA2','OWFA','VWFA1','VWFA2','mFS'] %}
+        <span{% if label in ['RSC','PPA','OPA'] %} class="scene"{% endif %}>{{ label }}</span>
+        {% endfor %}
+      </div>
+      <div>
+        <p class="category">04 / NeuroViT-18</p>
+        <h3>Give each feature a name.</h3>
+        <p>We use the shared prediction, averaging across locations within each of 18 visual areas. Each image now has 18 values we can use in a statistical model.</p>
+        <p>Three areas associated with scene processing stood out in our hotel research. <strong>RSC, PPA and OPA</strong> pointed us toward spatial layout and a new question about navigability.</p>
+        <a href="#navigability">Follow that finding ↓</a>
+      </div>
+    </article>
+  </div>
+  <p class="fine diagram-note">Architecture illustration. The room, patch grid and connections are schematic. The model has not scored this drawing.</p>
+</section>
+<section id="navigability" class="design finding">
+  <p class="category">The hotel experiment</p>
+  <h2>What if the photo shows a way through the room?</h2>
+  <div class="notes">
+    <article>
+      <h3>From a feature to a hypothesis</h3>
+      <p>We wondered whether people respond to how easy a space looks to enter and move through. Across 231 scenes, the model’s predicted response in the retrosplenial cortex (RSC) correlated with people’s navigability ratings (<i>r</i> = .50, <i>p</i> &lt; .001). The pooled correlation within scene types was .25.</p>
+      <p>In a preregistered experiment, we randomly assigned 498 U.S. participants to one of two hotel listings. Each showed five photos. For example, one room photo showed a path beside the bed. In the other, the bed filled the frame.</p>
+      <details class="lab-note">
+        <summary>What else did we measure?</summary>
+        <p>Willingness to consider the listing averaged 7.81 versus 7.51 on the same 0–10 scale, <i>t</i>(496) = 1.41, <i>p</i> = .160, Cohen’s <i>d</i> = 0.13. We measured stated intentions. The experiment leaves open how booking behavior would change in the field and which other aspects of layout the RSC feature captures.</p>
+      </details>
+      <p class="fine source-note">NeuroViT research with Hang-Yee Chan, William Rand, Willemijn van Dolen and H. Steven Scholte. The architecture and experiment refer to our December 2026 manuscript, Figure 2 and pp. 26–28. <a href="https://scholar.smu.edu/business_marketing_research/61/">Earlier working paper at SMU Scholar ↗</a></p>
+    </article>
+    <figure class="booking" aria-labelledby="booking-label">
+      <div class="framings" role="group" aria-label="Illustrations of two ways to frame a room">
+        <div>
+          <svg viewBox="0 0 600 350" role="img" aria-label="A wide view leaves a visible path beside the bed."><use href="#room-sketch"/></svg>
+          Path beside the bed
+        </div>
+        <div>
+          <svg viewBox="0 0 600 350" role="img" aria-label="Facing the bed head-on, very little floor is visible.">
+            <rect width="600" height="350" fill="#ecd8c2"/>
+            <path d="M18 70H582V264H18Z" fill="#704b3b"/>
+            <path d="M30 80H570V229H30Z" fill="#936250"/>
+            {% for i in range(13) %}<path d="M{{ 48+i*42 }} 80v142" stroke="#7c5347" stroke-width="3"/>{% endfor %}
+            <path d="M225 -10H375V46H225Z" fill="#785040"/>
+            <path d="M232 -10H368V39H232Z" fill="#fff5df"/>
+            <circle cx="319" cy="-2" r="24" fill="#ce8058"/>
+            <path d="M247 25Q273 -14 314 13L349 -2V30H247Z" fill="#4d756e"/>
+            <path d="M45 116Q159 98 282 120L291 213H30Z M318 120Q441 98 555 116L570 213H309Z" fill="#fffaf1"/>
+            <path d="M30 194H570L620 264V350H-20V264Z" fill="#fbf5e9"/>
+            <path d="M86 146H235L244 220H73Z M365 146H514L527 220H356Z" fill="#567c76"/>
+            <path d="M206 170H394L410 231H190Z" fill="#c47b55"/>
+            <path d="M0 287H600V350H0Z" fill="#6a928b"/>
+            <path d="M0 322H600V350H0Z" fill="#50736d"/>
+            <path d="M0 305H600M0 313H600M0 341H600" stroke="#a4bdb1" stroke-width="3"/>
+          </svg>
+          Bed fills the frame
+        </div>
+      </div>
+      <p class="fine">Illustrations of the framing difference. The ratings below refer to the five-photo listings.</p>
+      <div class="chart-title" id="booking-label">Mean intention to book <span>0–10 scale</span></div>
+      <div class="bar-group">
+        <p>More navigable photos <b>4.59</b></p>
+        <div class="bar"><span style="width:45.9%"></span></div>
+        <p>Less navigable photos <b>4.00</b></p>
+        <div class="bar low"><span style="width:40%"></span></div>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+      </div>
+      <p class="delta"><b>+0.59 points</b> in reported booking intention for the more navigable set.</p>
+      <figcaption class="fine"><i>t</i>(496) = 2.13 · <i>p</i> = .034 · Cohen’s <i>d</i> = 0.19</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="design video" id="neuroad">
+  <p class="category">From photographs to video</p>
+  <h2>NeuroAd and BoldSignal</h2>
+  <p>In a separate project with Hang-Yee Chan, we study how people process video advertising. We estimate neural responses from the content of a commercial and compare those estimates with independent measurements.</p>
+  <p>Our consumer evaluation sample covers 2,349 ads from 172 brands. We separately compared selected model estimates with measured fMRI responses for 37 U.S. and 32 Dutch ads. Agreement varied by neural target and sample.</p>
+  <a class="plain-link" href="https://boldsignal.ai/science">Explore the science at BoldSignal ↗</a>
+</section>
+{% endblock %}

@@ -7,6 +7,7 @@ import shutil
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -19,6 +20,7 @@ from site_builder.models import (
     PublicSnapshot,
     PublicStatus,
 )
+from site_builder.replay import WINDOWS, overlap, rankings
 
 LOGGER = logging.getLogger(__name__)
 
@@ -38,13 +40,31 @@ class BuildResult:
 
 
 def relative_url(current_route: str, target_route: str) -> str:
-    prefix = "../" if current_route else ""
-    return prefix if target_route == "" else f"{prefix}{target_route}/"
+    prefix = "../" * len(Path(current_route).parts)
+    if not target_route:
+        return prefix or "./"
+    return f"{prefix}{target_route}/"
 
 
 def asset_url(current_route: str, asset: str) -> str:
-    prefix = "../" if current_route else ""
+    prefix = "../" * len(Path(current_route).parts)
     return f"{prefix}static/{asset.lstrip('/')}"
+
+
+def _examples(directory: Path) -> dict[str, object]:
+    """Package exactly the two public inputs and the Python that renders them."""
+    papers = directory / "retrieval.json"
+    reviews = directory / "reviews.csv"
+    replay = Path(__file__).with_name("replay.py")
+    with ZipFile(directory / "examples.zip", "w") as archive:
+        for path in (replay, papers, reviews):
+            archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
+    return {
+        "questions": rankings(papers),
+        "cases": [
+            overlap(reviews, window, opened) for window in WINDOWS for opened in (1, 2, 3)
+        ],
+    }
 
 
 def project_status_text(project: PublicProject) -> str:
@@ -157,6 +177,7 @@ def build_site(config: SiteConfig) -> BuildResult:
         dirs_exist_ok=True,
     )
     environment = _environment(config)
+    examples = _examples(config.output_dir / "static/examples")
     page_specs = {
         "": (
             "home.html.j2",
@@ -173,6 +194,30 @@ def build_site(config: SiteConfig) -> BuildResult:
             "cv.html.j2",
             "Curriculum Vitae — Gijs Overgoor",
             "Academic curriculum vitae for Gijs Overgoor.",
+        ),
+        "engineering": (
+            "engineering/index.html.j2",
+            "ML Engineering — Gijs Overgoor",
+            "Explore the machine learning systems behind my research on images, "
+            "literature search and coordinated reviews.",
+        ),
+        "engineering/neurovit": (
+            "engineering/neurovit.html.j2",
+            "NeuroViT — Gijs Overgoor",
+            "Follow a hotel photo through a brain-aligned vision transformer. "
+            "See how a model feature led us to test whether room layout affects booking intent.",
+        ),
+        "engineering/knowledge-base": (
+            "engineering/knowledge.html.j2",
+            "Marketing Knowledge Base — Gijs Overgoor",
+            "Compare keyword, vector and hybrid rankings on three saved research questions. "
+            "See how I index articles, verify sources and test retrieval on a laptop.",
+        ),
+        "engineering/public-traces": (
+            "engineering/traces.html.j2",
+            "Public Traces — Gijs Overgoor",
+            "Follow a graph search for coordinated reviews. Change the time window, "
+            "inspect the supporting records and reproduce a count in Python.",
         ),
         "job-market": (
             "job_market.html.j2",
@@ -228,6 +273,7 @@ def build_site(config: SiteConfig) -> BuildResult:
         )
         html = environment.get_template(template_name).render(
             route=route,
+            examples=examples,
             title=title,
             description=description,
             canonical=canonical,

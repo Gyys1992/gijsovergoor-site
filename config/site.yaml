@@ -4,6 +4,10 @@ site:
     - ""
     - "research"
     - "cv"
+    - "engineering"
+    - "engineering/neurovit"
+    - "engineering/knowledge-base"
+    - "engineering/public-traces"
     - "job-market"
 paths:
   vault_root: "../Vault"

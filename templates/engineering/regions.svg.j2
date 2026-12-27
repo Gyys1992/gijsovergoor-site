@@ -1,0 +1,25 @@
+<svg viewBox="0 0 600 350" class="region-plot" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" fill="none">
+    {% for i in range(5) %}
+    <rect x="45" y="{{ 68+i*42 }}" width="54" height="24" fill="#fbf7ef" stroke-width="2"/>
+    {% for destination in (66, 157, 248) %}
+    <path class="line-in" d="M99 {{ 80+i*42 }} C165 {{ 80+i*42 }} 144 {{ destination }} 217 {{ destination }}" stroke-width="{{ '2.5' if destination==157 else '1.3' }}" opacity="{{ '1' if destination==157 else '.5' }}"/>
+    {% endfor %}
+    {% endfor %}
+    <rect x="217" y="24" width="58" height="266" rx="8" fill="#f6f3fb"/>
+    {% for i in range(19) %}{% for j in range(2) %}
+    <circle cx="{{ 236+20*j }}" cy="{{ 40+13*i }}" r="4" fill="{{ 'currentColor' if i in (2,9,16) else '#fbf7ef' }}"/>
+    {% endfor %}{% endfor %}
+    {% for row in range(13) %}
+    {% set start = 66 if row < 4 else 248 if row > 8 else 157 %}
+    <path d="M275 {{ start }} C341 {{ start }} 315 {{ 56+row*17 }} 395 {{ 56+row*17 }}" stroke-width="1.4"/>
+    {% for col in range(10) %}
+    <circle cx="{{ 395+17*col }}" cy="{{ 56+row*17 }}" r="3.3" fill="currentColor"/>
+    {% endfor %}{% endfor %}
+  </g>
+  <g font-size="17" text-anchor="middle" fill="currentColor" font-weight="600">
+    <text x="72" y="327">5 layers</text>
+    <text x="246" y="327">38 regions</text>
+    <text x="470" y="327">25,683 vertices</text>
+  </g>
+</svg>

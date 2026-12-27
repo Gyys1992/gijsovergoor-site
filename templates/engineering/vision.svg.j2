@@ -1,0 +1,31 @@
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="vision-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle fill="currentColor" opacity=".24" cx="1" cy="1" r=".8"/>
+    </pattern>
+    <clipPath id="landscape"><rect x="38" y="45" width="143" height="119" rx="3"/></clipPath>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#vision-grid)"/>
+  <g stroke="currentColor" stroke-width="1.7">
+    <g clip-path="url(#landscape)">
+      <path fill="#faf1e5" d="M38 45H181V164H38Z"/>
+      <circle cx="135" cy="78" r="17" fill="#dea382"/>
+      <path d="M33 113L89 66 162 139H186V170H35Z" fill="#b3adcc"/>
+      <path d="M38 137L72 109 105 124 156 94 185 109V166H38Z" fill="#847aab"/>
+      <path d="M33 154Q119 118 185 143V170H35Z" fill="currentColor"/>
+      <path d="M74 45V164M110 45V164M145 45V164M38 85H181M38 125H181" stroke="#fff9f0" stroke-width="2.3"/>
+    </g>
+    <rect x="38" y="45" width="143" height="119" fill="none"/>
+    <path d="M182 105H218M212 100 219 105 212 110" fill="none"/>
+    {% for x in [225,244,263,282,301] %}
+    <path d="M{{ x }} 56l29 -21v121l-29 21Z" fill="{{ '#fff8eb' if loop.index is odd else '#b3adcc' }}"/>
+    {% endfor %}
+    {% for x in [55,75,95,115,135,155] %}
+    <path d="M340 106Q370 106 394 {{ x }}" fill="none"/>
+    {% endfor %}
+    {% for col in range(3) %}{% for row in range(6) %}
+    <rect x="{{ 394 + 28*col }}" y="{{ 49 + 20*row }}" width="18" height="12"
+          fill="{{ 'currentColor' if (col + row*3) in (5,6,7) else '#fff8eb' }}"/>
+    {% endfor %}{% endfor %}
+  </g>
+</svg>

@@ -26,12 +26,21 @@
 <section class="page-section">
   <h2>Current projects</h2>
   {% for project in projects %}
-  <article class="working-paper" data-work-id="{{ project.id }}">
+  <article class="working-paper" id="{{ project.id }}" data-work-id="{{ project.id }}">
     <h3>{{ project.title }}</h3>
     <p>{{ project.authors | join(', ') }}</p>
     <p class="project-status">{{ project_status_text(project) }}</p>
     <p>{{ project.summary }}</p>
-    <p class="paper-links">{% for link in project.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</p>
+    <p class="paper-links">
+      {% for link in project.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+      {% if project.id == 'project-champions-neurovit' %}
+      <a href="{{ url_for('engineering/neurovit') }}">Explore the model</a>
+      {% elif project.id == 'project-fake-review' %}
+      <a href="{{ url_for('engineering/public-traces') }}">Explore Public Traces</a>
+      {% elif project.id == 'project-neuroad-video-understanding' %}
+      <a href="{{ url_for('engineering/neurovit') }}#neuroad">Video applications</a>
+      {% endif %}
+    </p>
     {% for award in awards_by_work.get(project.id, []) %}
     <p class="paper-honor" data-award-id="{{ award.id }}">{{ award.title }}</p>
     {% endfor %}

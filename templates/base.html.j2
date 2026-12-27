@@ -18,7 +18,7 @@
     <script type="application/ld+json">{{ scholarly_article | tojson_pretty }}</script>
     {% endfor %}
   </head>
-  <body class="route-{{ route or 'home' }}">
+  <body class="route-{{ (route or 'home') | replace('/', '-') }}">
     <a class="skip-link" href="#main">Skip to main content</a>
     <header class="site-header">
       <a class="site-name" href="{{ url_for('') }}">Gijs Overgoor</a>
@@ -27,11 +27,12 @@
           {% for target, label in [
             ('', 'Home'),
             ('research', 'Research'),
-            ('cv', 'CV')
+            ('cv', 'CV'),
+            ('engineering', 'ML Engineering')
           ] %}
           <li>
             <a href="{{ url_for(target) }}"
-               {% if route == target %}aria-current="page"{% endif %}>{{ label }}</a>
+                 {% if route == target %}aria-current="page"{% elif target and route.startswith(target + '/') %}aria-current="location"{% endif %}>{{ label }}</a>
           </li>
           {% endfor %}
         </ul>

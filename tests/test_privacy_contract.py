@@ -69,6 +69,7 @@ TEXT_SUFFIXES = {
     ".xml",
     ".json",
     ".svg",
+    ".csv",
 }
 
 # config/site.yaml is deliberately excluded: it legitimately contains the

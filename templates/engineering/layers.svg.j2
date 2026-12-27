@@ -1,0 +1,19 @@
+<svg viewBox="0 0 600 350" class="layer-plot" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor">
+    <path d="M40 155H563" stroke-dasharray="2 6"/>
+    {% for layer in (2, 4, 6, 8, 10) %}
+    <g transform="translate({{ 37 + 110*loop.index0 }} 85)">
+      <g class="layer-slice" style="--t:{{ loop.index0*90 }}ms">
+        <g transform="skewY(-21)">
+          <rect x="0" y="0" width="85" height="170" fill="#fbf5ed" stroke-width="2"/>
+          {% for x in range(1,5) %}<path d="M{{ x*17 }} 0V170" opacity=".4"/>{% endfor %}
+          {% for y in range(1,10) %}<path d="M0 {{ y*17 }}H85" opacity=".4"/>{% endfor %}
+          <path d="M0 119L17 85 34 102 68 51 85 85V170H0Z" fill="currentColor" opacity=".{{ loop.index }}"/>
+          <rect x="0" y="-22" width="85" height="13" fill="currentColor"/>
+        </g>
+        <text x="43" y="219" text-anchor="middle" font-size="22" font-weight="bold" fill="currentColor" stroke="none">{{ layer }}</text>
+      </g>
+    </g>
+    {% endfor %}
+  </g>
+</svg>

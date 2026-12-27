@@ -72,7 +72,7 @@ nav a {
   font-size: .9rem;
   text-decoration: none;
 }
-nav a[aria-current="page"] {
+nav a[aria-current] {
   color: var(--brick-dark);
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -182,4 +182,9 @@ h3 { font-size: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+@media (max-width: 390px) {
+  .site-header nav { width: 100%; }
+  .site-header nav ul { gap: .35rem .55rem; justify-content: space-between; }
+  .site-header nav a { font-size: .835rem; }
 }
