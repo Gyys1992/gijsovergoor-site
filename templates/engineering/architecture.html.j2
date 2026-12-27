@@ -1,8 +1,8 @@
 <section class="lab vision architecture" id="subject-adaptation" aria-labelledby="model-heading">
   <header>
-    <p class="category">Inside NeuroViT / Model architecture</p>
-    <h2 id="model-heading">How I used LoRA to learn from eight different brains</h2>
-    <p>Two people can look at the same picture and produce different fMRI signals. One of my main design decisions was to learn a shared response to the image and add a small correction for each person during training. That leaves us with a shared model we can use on any new photograph.</p>
+    <p class="category">01 / Model architecture</p>
+    <h2 id="model-heading">One shared prediction, a LoRA adapter for each person</h2>
+    <p>NeuroViT uses a frozen DINOv2 vision transformer to read each photo. My key design choice was to add participant-specific <a href="https://arxiv.org/abs/2106.09685">low-rank adaptation (LoRA)</a> to the layer that predicts activity in the visual cortex.</p>
   </header>
   <fieldset class="options stages">
     <legend class="hidden-label">Architecture stage</legend>
@@ -48,23 +48,23 @@
     <article data-stage="lora">
       <div class="adaptation">
         <fieldset class="options routing">
-          <legend class="hidden-label">Choose whose response to predict</legend>
+          <legend class="hidden-label">Compare two training participants with a new photo for new viewers</legend>
           {% for key,label in [('a','Participant A'),('b','Participant B'),('shared','New photo')] %}
           <label><input type="radio" name="adapter" value="{{ key }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
           {% endfor %}
         </fieldset>
         {% include "engineering/adapter.svg.j2" %}
         <div class="route-explanation" aria-live="polite" aria-atomic="true">
-          <p data-adapter="a"><strong>Training on A.</strong> The shared prediction and A’s correction together estimate A’s measured response.</p>
-          <p data-adapter="b"><strong>Training on B.</strong> The same shared predictor now uses B’s weights and bias for the correction.</p>
-          <p data-adapter="shared"><strong>New photo.</strong> We use the shared prediction alone. No participant ID or scan is needed.</p>
+          <p data-adapter="a"><strong>Training on A.</strong> A’s adapter learns how A’s response differs from the shared prediction.</p>
+          <p data-adapter="b"><strong>Training on B.</strong> B uses the same predictor, with a different correction for the same photo.</p>
+          <p data-adapter="shared"><strong>New photo, new viewers.</strong> Both adapters switch off. The image alone gives us the shared prediction, without a new scan.</p>
         </div>
       </div>
       <div>
         <p class="category">04 / Subject-specific adaptation</p>
-        <h3>Let the last layer account for individual differences.</h3>
-        <p>I used <a href="https://arxiv.org/abs/2106.09685">low-rank adaptation (LoRA)</a> in the layer that predicts activity at each point on the cortex. A shared projection compresses 768 inputs to 32. Each participant gets 32 weights and a bias per point to adjust the shared prediction.</p>
-        <p>Switch between two training participants and a new photo to see which parts of the model we use.</p>
+        <h3 id="lora-heading">How I kept the shared signal stable</h3>
+        <p>I trained one predictor on all eight participants’ scans. Each person’s LoRA adapter learned a small correction. As the adapters learned, the shared prediction sometimes shifted abruptly. I stabilized it by penalizing prediction errors both with and without each person’s adapter.</p>
+        <p>Switch between participants, then select <strong>New photo</strong> to see which part of the model we keep.</p>
       </div>
     </article>
     <article data-stage="features">
@@ -78,19 +78,18 @@
         <h3>Each feature has a name.</h3>
         <p>We average the shared predictions across the cortical locations in each area. The result is 18 values per image, each tied to a part of the visual system.</p>
         <p>The highlighted areas emerged when we compared the model’s predictions with hotel choices. We can use what scientists know about those areas to ask a new marketing question.</p>
-        <a href="#exploration">Revisit the 18 correlations ↑</a>
+        <a href="#exploration">Follow the discovery ↓</a>
       </div>
     </article>
   </div>
+  <p class="transfer"><strong>Would it work for new photos and new viewers?</strong> We tested the shared prediction on a separate dataset, BOLD5000. It tracked the average response of a new group to photos the model had never seen, without retraining or fitting new adapters.</p>
   <details class="lab-note parameter-note">
-    <summary>Why rank 32? About 23 times fewer parameters per participant</summary>
-    <p>A separate readout for each person would need 25,683 × 768 = 19,724,544 weights. Our adapter needs 25,683 × (32 + 1) = 847,539 parameters per person, including biases. All eight participants share the same 32 × 768 projection.</p>
-    <p>At each cortical location, we normalize the region vector, apply the shared projection, then take the dot product with the participant’s 32 weights. We add their bias, multiply the adjustment by 0.25 and add it to the shared prediction. The training objective also measures error on the shared prediction directly.</p>
+    <summary>Training, validation and related work on BrainLoRA</summary>
+    <p><strong>Architecture.</strong> I kept DINOv2 frozen and trained the layers that map its image features to brain activity. At each cortical location, a shared projection compresses 768 inputs to 32. Each participant gets 32 weights and a bias to adjust the prediction. That’s 847,539 parameters per person across 25,683 locations, about 1/23 of the weights in a separate full readout.</p>
+    <p><strong>Training.</strong> We normalize each region’s features before the low-rank projection. We multiply the participant’s adjustment, including the bias, by 0.25 and add it to the shared output. The loss combines squared error on this personalized prediction with a smaller penalty on the shared prediction’s error. Without the second term, the shared output could shift abruptly during training.</p>
+    <p><strong>Transfer.</strong> We excluded every photo that overlapped with our training dataset. On the remaining 3,493 photos, we compared predictions with responses averaged across the three new participants who saw all the images. The average correlation across 18 visual areas was .42 (95% CI .409–.433). This tests the full model’s ability to predict a group response. The diagram illustrates the architecture.</p>
+    <div class="method-context">
+      <p><strong>Related work.</strong> Our May 2025 manuscript used participant embeddings at the output. Our January 2026 revision describes the rank-32 LoRA design. In their October 2026 <a href="https://arxiv.org/abs/2610.26802">BrainLoRA preprint</a>, Ying and colleagues applied LoRA inside a multimodal model’s attention layers. They also tested a low-rank correction at the output in a <a href="https://arxiv.org/pdf/2610.26802#page=31">separate calibration study</a>.</p>
+    </div>
   </details>
-  <p class="fine diagram-note">The room, network and participants illustrate the architecture. The study results above come from the research datasets.</p>
 </section>
-<aside class="method-context" aria-labelledby="lora-heading">
-  <h3 id="lora-heading">Where the adaptation happens</h3>
-  <p>In our May 2025 manuscript we used participant embeddings to adapt the last stage. Our January 2026 revision describes the rank-32 LoRA design shown here. We keep the vision model frozen and learn each person’s adjustment at the output.</p>
-  <p>Ying and colleagues explored a related question in their October 2026 <a href="https://arxiv.org/abs/2610.26802">BrainLoRA preprint</a>. They put LoRA inside a multimodal model’s attention layers. In a <a href="https://arxiv.org/pdf/2610.26802#page=31">separate calibration test</a>, they also evaluated a low-rank correction to the shared output for a new participant.</p>
-</aside>

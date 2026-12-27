@@ -250,19 +250,10 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
 .finding .notes h3 { font-size: 1.23rem; margin: 0; }
 .finding .lab-note { margin-top: 1.55rem; }
 .source-note { max-width: 93ch; margin-bottom: 0; }
-.booking { background: var(--book); margin: 0; padding: clamp(1.25rem,3vw,2rem); align-self: start; border-top: 3px solid var(--accent); }
-.framings { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; font-weight: 600; font-size: .8rem; }
-.framings svg { display: block; width: 100%; margin-bottom: .4rem; }
-.framings + p { margin: .6rem 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
-.chart-title, .bar-group p, .ticks { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.chart-title { font-weight: 680; }
-.chart-title span, .ticks { font-size: .8rem; color: var(--subtle); font-weight: 400; white-space: nowrap; }
-.bar-group { font-variant-numeric: tabular-nums; margin: 1.3rem 0; }
-.bar-group p { margin: 1.05rem 0 .3rem; font-size: .91rem; }
+.ticks { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ticks { font-size: .8rem; color: var(--subtle); font-weight: 400; white-space: nowrap; }
 .bar { background: #e9e5df; }
 .bar span { display: block; height: .92rem; background: var(--accent); }
-.bar.low span { background: #968cad; }
-.booking p:last-child { margin: 0; }
 .video > p { max-width: 75ch; }
 .video > a { margin-top: 0; }
 @media (min-width: 960px) {
@@ -277,7 +268,8 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
   .stack { margin-top: .7rem; padding-top: .55rem; }
 }
 @media (max-width: 900px) {
-  .model-display article { grid-template-columns: 1fr; }
+  .model-display article, .finding .notes { grid-template-columns: 1fr; }
+  .framing { width: 100%; max-width: 580px; }
   .model-graphic { width: 100%; max-width: 580px; margin-inline: auto; }
   .stages { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .stages b { display: block; margin: 0 0 .35rem; }
@@ -286,7 +278,6 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
   .feature-grid { font-size: .71rem; }
   .stages span { padding: .7rem .2rem; }
   .stages b { font-size: .7rem; }
-  .chart-title { flex-wrap: wrap; gap: .15rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .patch-grid { animation: reveal-grid 1.6s ease-out both; }
@@ -314,7 +305,7 @@ main [id] { scroll-margin-top: 1.5rem; }
 .work-together .plain-link { margin-top: .85rem; }
 .credentials { display: flex; flex-wrap: wrap; column-gap: 1.5rem; font-size: .94rem; font-weight: 600; }
 .lab header .category { margin: 0 0 .6rem; color: var(--accent); }
-.lab + .lab, .architecture, .design + .lab { margin-top: clamp(2.6rem,5vw,4.25rem); }
+.lab + .lab, .design + .lab { margin-top: clamp(2.6rem,5vw,4.25rem); }
 .lab h2 { letter-spacing: -.018em; }
 .comparison { margin-top: 1.4rem; gap: .4rem; }
 .comparison label span, .routing label span { color: var(--accent); }
@@ -337,8 +328,8 @@ main [id] { scroll-margin-top: 1.5rem; }
   gap: clamp(1.6rem,3.5vw,3rem); align-items: center;
 }
 .area-chart, .ranking-chart { margin: 0; }
-.area-chart figcaption, .occupancy figcaption { display: flex; justify-content: space-between; gap: .25rem .85rem; align-items: baseline; flex-wrap: wrap; font-weight: 680; }
-.area-chart figcaption span, .occupancy figcaption span { font-size: .82rem; font-weight: 500; color: var(--subtle); }
+.area-chart figcaption { display: flex; justify-content: space-between; gap: .25rem .85rem; align-items: baseline; flex-wrap: wrap; font-weight: 680; }
+.area-chart figcaption span { font-size: .82rem; font-weight: 500; color: var(--subtle); }
 .area-chart ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .38rem; list-style: none; padding: 0; margin: .85rem 0; }
 .area-chart li {
   font: .91rem/1.3 var(--mono); color: #463e60; padding: .7rem;
@@ -346,23 +337,60 @@ main [id] { scroll-margin-top: 1.5rem; }
 }
 .area-chart .highlight { background: var(--accent); color: white; }
 .area-chart p, .tasks p:last-child, .comparison-output p:last-child, .trace-stats p:last-child { margin-bottom: 0; }
-.comparison-output h3, .tasks h3, .trace-stats h3, .method-context h3 {
+.comparison-output h3, .tasks h3, .trace-stats h3 {
   font-size: clamp(1.32rem,2.2vw,1.65rem); margin: 0; letter-spacing: -.018em;
 }
 .comparison-output article p, .trace-stats article p, .tasks p { font-size: .97rem; margin: .8rem 0 0; }
 .comparison-output p.fine { font-size: .83rem; }
-.finding .notes p + h3 { margin-top: 1.7rem; }
-.key-number { color: var(--accent); font: clamp(2.7rem,5.4vw,4rem)/1 var(--serif); letter-spacing: -.04em; margin: 1.2rem 0 .6rem; }
+.key-number { color: var(--accent); font: clamp(2.45rem,4.5vw,3.3rem)/1 var(--serif); letter-spacing: -.04em; margin: 1.2rem 0 .6rem; }
 .key-number span { font: 600 1.02rem/1.25 var(--sans); letter-spacing: 0; }
-.booking .key-number + .framings { margin-top: 1.35rem; }
 .occupancy table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .occupancy caption { text-align: left; color: var(--subtle); font-size: .84rem; margin: .4rem 0; }
 .occupancy td, .occupancy th { text-align: right; border-bottom: 1px solid var(--rule); padding: .44rem 0; }
 .occupancy th:first-child { text-align: left; }
-.interpretation { padding-left: 1.15rem; border-left: 3px solid var(--accent); max-width: 84ch; margin: 2rem 0 0; }
-.interpretation strong { color: var(--accent); }
-.method-context { margin-top: 1.9rem; max-width: 82ch; }
-.method-context p { margin: .8rem 0; }
+/* The framing demonstration and the experimental outcome. */
+.framing, .booking-value { margin: 0; min-width: 0; align-self: start; }
+.framing-choice, .booking-value .options {
+  display: grid; gap: .4rem; margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch;
+}
+.framing-choice legend, .booking-value .options legend {
+  float: none; width: auto; margin: 0 0 .6rem; line-height: 1.5;
+}
+.framing-choice span, .booking-value .options span {
+  height: 100%; padding-inline: .3rem; display: grid; place-items: center; color: var(--accent);
+}
+.framing-views { margin: .6rem 0 .4rem; }
+.framing-views svg { display: block; width: 100%; }
+.framing-views p { background: var(--tint); color: #3f3656; padding: .65rem 1rem; margin: 0; font-size: .94rem; }
+.framing:has([value="tight"]:checked) [data-framing="open"],
+.framing:has([value="open"]:checked) [data-framing="tight"] { display: none; }
+.discovery .study-check { max-width: none; margin-top: 1rem; }
+.study-check > p { max-width: 85ch; }
+.study-check .comparison-output { color: var(--ink); }
+.hotel-test { margin-top: 2rem; border-left: 4px solid var(--accent); background: var(--book); padding: clamp(1.2rem, 3vw, 2.1rem); }
+.hotel-test .category { margin: 0 0 .7rem; }
+.hotel-test h2 { margin: 0 0 .8rem; }
+.hotel-test > p:not(.category) { max-width: 88ch; margin: .75rem 0 0; }
+.hotel-test .lab-note { margin-top: 1rem; }
+
+/* Illustrative value of the field association. */
+.demand { --accent: var(--teal); }
+.demand .notes > article > p:first-child { margin-top: 0; }
+.booking-value { padding: clamp(1rem, 2.6vw, 1.85rem); background: var(--book); border-top: 3px solid var(--accent); }
+.booking-value .value-prompt { font-size: .94rem; margin: .6rem 0 0; }
+.booking-value .options { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 1rem; }
+.booking-value .options legend { margin-bottom: .35rem; }
+.booking-value .options span { font-variant-numeric: tabular-nums; }
+.amounts { border-top: 1px solid var(--rule); margin-top: 1.3rem; }
+.amounts .fine { margin: .5rem 0 0; font-variant-numeric: tabular-nums; }
+.value-note { margin: .7rem 0 0; }
+.booking-value:has([name="rate"][value="100"]:checked) [data-rate]:not([data-rate="100"]),
+.booking-value:has([name="rate"][value="200"]:checked) [data-rate]:not([data-rate="200"]),
+.booking-value:has([name="rate"][value="300"]:checked) [data-rate]:not([data-rate="300"]),
+.booking-value:has([name="nights"][value="10"]:checked) [data-nights]:not([data-nights="10"]),
+.booking-value:has([name="nights"][value="20"]:checked) [data-nights]:not([data-nights="20"]),
+.booking-value:has([name="nights"][value="30"]:checked) [data-nights]:not([data-nights="30"]) { display: none; }
 .source-note { margin-top: 1.25rem; }
 
 /* The main readout stays visible when the active adapter changes. */
@@ -376,7 +404,9 @@ main [id] { scroll-margin-top: 1.5rem; }
 .adaptation:has([value="shared"]:checked) .residual:is(text),
 .adaptation:not(:has([value="shared"]:checked)) .shared-tick { display: none; }
 .model-display .route-explanation p { color: #3f3656; background: #f0edf4; font-size: .89rem; margin: 0; padding: .72rem .98rem; }
-.parameter-note { border-top: 1px solid var(--rule); padding-top: 1.15rem; max-width: none; }
+.architecture .transfer { margin: 1.4rem 0 0; border-top: 1px solid var(--rule); padding-top: 1.15rem; max-width: 95ch; }
+.architecture .transfer strong { color: var(--accent); }
+.parameter-note { max-width: none; }
 .parameter-note p { max-width: 82ch; }
 
 /* Three tasks that use the same paper index. */

@@ -204,9 +204,9 @@ def build_site(config: SiteConfig) -> BuildResult:
         ),
         "engineering/neurovit": (
             "engineering/neurovit.html.j2",
-            "NeuroViT and brain-guided exploration — Gijs Overgoor",
-            "Explore subject-specific LoRA and the brain responses that led us from hotel "
-            "choices and Airbnb occupancy to an experiment on navigability.",
+            "NeuroViT, participant-specific LoRA and hotel demand — Gijs Overgoor",
+            "How I used LoRA to learn a shared visual response and how we discovered "
+            "navigability in hotel photos. Explore booking intent and Airbnb demand.",
         ),
         "engineering/visual-complexity": (
             "engineering/complexity.html.j2",

@@ -101,10 +101,20 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
     assert adapters == [node["data-adapter"] for node in study.select("[data-adapter]")]
     assert f"{25683 * 33:,}" in study.select_one(".parameter-note").text
     assert "BrainLoRA" in study.select_one(".method-context").get_text()
-    assert [section["id"] for section in study.select("main > section[id]")] == [
-        "exploration", "airbnb", "navigability", "subject-adaptation", "neuroad",
-    ]
+    order = ["subject-adaptation", "exploration", "navigability", "airbnb", "neuroad"]
+    assert [section["id"] for section in study.select("main > section[id]")] == order
+    assert [a["href"] for a in study.select(".story-links a")] == [f"#{i}" for i in order]
+    assert "LoRA" in study.select_one("main > section h2").get_text()
+    assert study.select_one('[data-stage="lora"] #lora-heading')
+    assert study.select_one("#navigability #booking-label")
+    assert "BOLD5000" in study.select_one(".transfer").get_text()
+    assert "new viewers" in study.select_one('[data-adapter="shared"]').get_text().lower()
+    frames = [item["value"] for item in study.select('input[name="framing"]')]
+    assert frames == ["tight", "open"]
+    assert frames == [item["data-framing"] for item in study.select("[data-framing]")]
+    assert not study.select("details[open]")
     predicted, measured = study.select(".area-chart")
+    assert predicted.find_parent("details") and measured.find_parent("details")
     assert len(predicted.select("li")) == len(measured.select("li")) == 18
     assert [e.b.text for e in predicted.select(".highlight")] == [".30", ".44", ".40"]
     assert [e.b.text for e in measured.select(".highlight")] == [".32"]
@@ -113,10 +123,30 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
     ]
     assert len(study.select(".feature-grid span")) == 18
     assert [node.text for node in study.select(".scene")] == ["RSC", "PPA", "OPA"]
-    assert [node.text for node in study.select(".bar-group b")] == ["4.59", "4.00"]
+    assert [e.text for e in study.select("#navigability details strong")] == ["4.59", "4.00"]
+    assert "0.59" in study.select_one("#navigability > p > strong").get_text()
+    assert "1.7 percentage points" in study.select_one("#airbnb article > p > strong").get_text()
     assert study.select_one('#neuroad a[href="https://boldsignal.ai/science"]')
     assert not list(output.rglob("*.pdf"))
     assert not list(output.rglob("*.db"))
+
+
+def test_airbnb_gross_value_uses_the_reported_occupancy_gap(output: Path) -> None:
+    study = BeautifulSoup(
+        (output / "engineering/neurovit/index.html").read_bytes(), "html.parser"
+    )
+    example = study.select_one("#airbnb .booking-value")
+    assert "Illustrative" in example.h3.text
+    assert "gross booking value" in example.select_one(".value-note").text
+    assert [i["value"] for i in example.select("input[checked]")] == ["200", "30"]
+    assert len(example.select("[data-rate][data-nights]")) == 9
+    for rate in (100, 200, 300):
+        for nights in (10, 20, 30):
+            case = example.select_one(f'[data-rate="{rate}"][data-nights="{nights}"]')
+            expected = f"${rate * nights * 0.017:.0f}"
+            assert case.select_one(".key-number").text.split()[0] == expected
+            assert f"{nights * 0.017:.2f} additional booked nights" in case.get_text()
+            assert f"${rate} per night" in case.get_text()
 
 
 def test_photo_lab_operates_on_local_pixels_only(output: Path) -> None:
