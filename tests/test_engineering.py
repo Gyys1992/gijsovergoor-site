@@ -39,6 +39,11 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert nav[-1]["href"] == "engineering/"
     assert not page("").select(".project-link")
     landing = page("engineering")
+    headline = "Marketing Professor × Machine Learning Engineer"
+    assert landing.h1.get_text(" ", strip=True) == headline
+    assert landing.h1["aria-label"] == headline.replace("×", "and")
+    assert landing.title.string == f"{headline} — Gijs Overgoor"
+    assert landing.select_one('meta[property="og:title"]')["content"] == landing.title.string
     studies = landing.select(".project-link")
     assert len(studies) == 4
     assert not landing.select(".reproduce, .download")

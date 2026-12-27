@@ -198,9 +198,9 @@ def build_site(config: SiteConfig) -> BuildResult:
         ),
         "engineering": (
             "engineering/index.html.j2",
-            "ML Engineering for Marketing — Gijs Overgoor",
-            "Marketing professor, machine learning engineer and BoldSignal co-founder. "
-            "Explore my work in computer vision, research tools and platform integrity.",
+            "Marketing Professor × Machine Learning Engineer — Gijs Overgoor",
+            "I study consumer behavior at SMU Cox and co-founded BoldSignal. "
+            "Explore four ways I’ve turned marketing research into working software.",
         ),
         "engineering/neurovit": (
             "engineering/neurovit.html.j2",

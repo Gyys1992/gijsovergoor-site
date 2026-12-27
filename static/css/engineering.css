@@ -13,6 +13,9 @@ main {
 .complexity { --accent: #74441a; --tint: #f1e3c8; }
 .eng-intro { margin-bottom: clamp(1.9rem, 3.6vw, 3.1rem); }
 .eng-intro h1 { letter-spacing: -.033em; margin-bottom: .75rem; }
+.eng-intro .roles { font-size: clamp(1.3rem, 6.55vw, 2.8rem); }
+.roles > span { display: inline-block; max-width: 100%; }
+.roles .cross { color: var(--brick); }
 .eng-intro .lede { margin: 0; max-width: 51rem; line-height: 1.48; }
 .crumb { margin: 0 0 1rem; font-size: .9rem; }
 .crumb a, .plain-link, .study-links a, .lab-note a { font-weight: 650; text-decoration-thickness: 1px; }
