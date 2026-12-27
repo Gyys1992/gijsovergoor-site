@@ -8,6 +8,9 @@
     {% for link in publication.links %}
     <a href="{{ link.url }}">{{ link.label }}</a>
     {% endfor %}
+    {% if route == "research" and publication.id == "pub-overgoor-2022-simplicity" %}
+    <a href="{{ url_for('engineering/visual-complexity') }}">Compare your photos</a>
+    {% endif %}
   </p>
   {% endif %}
   {% for award in awards_by_work.get(publication.id, []) %}

@@ -1,0 +1,32 @@
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="texture-dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".24"/></pattern>
+    <g id="mug-shape" stroke-width="2.6" stroke="currentColor" fill="none">
+      <path d="M33 -5C74 -19 67 28 31 24M35 2C60 -9 59 18 35 18Z"/>
+      <path d="M-38 -12C-38 53 36 54 38 -12Z"/>
+      <ellipse cy="-12" rx="38" ry="18"/>
+      <ellipse cy="-10" rx="30" ry="12"/>
+    </g>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#texture-dots)"/>
+  {% for x in [103,260,417] %}
+  <g transform="translate({{ x }} 106)">
+    <rect x="-68" y="-68" width="136" height="136" fill="{{ ['#faeee0','#bfb6a3','#fffcf4'][loop.index0] }}" stroke="currentColor" stroke-width="1.4"/>
+    {% if loop.first %}
+    <path d="M-67 5L67 -31V67H-67Z" fill="#dd8658"/>
+    <path d="M-67 -67H67V-31L-67 5Z" fill="#588eac"/>
+    {% elif loop.index == 2 %}
+    <path d="M-67 5L67 -31V67H-67Z" fill="#a79780"/>
+    {% else %}
+    <path d="M-67 5L67 -31" fill="none" stroke="currentColor" stroke-width="2"/>
+    {% endif %}
+    {% if not loop.last %}
+    <ellipse cx="-12" cy="24" rx="50" ry="19" fill="#56361d" opacity=".29"/>
+    <path d="M-38 -12C-38 53 36 54 38 -12Z" fill="#f4eddf"/>
+    <ellipse cy="-12" rx="38" ry="18" fill="#fcf3df"/>
+    <ellipse cy="-10" rx="30" ry="12" fill="{{ '#804721' if loop.first else '#574f45' }}"/>
+    {% endif %}
+    <use href="#mug-shape"/>
+  </g>
+  {% endfor %}
+</svg>

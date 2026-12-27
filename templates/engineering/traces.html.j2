@@ -2,93 +2,122 @@
 {% block study %}
 <header class="eng-intro">
   <h1>Public Traces</h1>
-  <p class="lede">I built a browser investigator and a research site to explore coordinated reviews. Starting with public ratings, dates, products and reviewers, the search follows people who keep appearing together.</p>
-  <a class="plain-link" href="https://publictraces.net/">Visit Public Traces ↗</a>
+  <p class="lede">Two people might give the same popular lamp five stars on the same day. What if you keep running into those reviewers on other products, again just days apart? I developed a lightweight search algorithm that follows these unusual connections across public reviews.</p>
+  <nav class="story-links" aria-label="Public Traces case study">
+    <a href="#results">Research results</a>
+    <a href="#algorithm">How it works</a>
+    <a href="#applications">Who can use it</a>
+    <a href="https://publictraces.net/">Visit Public Traces ↗</a>
+  </nav>
 </header>
-<section class="lab graph" aria-labelledby="count-heading">
+<section class="lab graph trace-results" id="results" aria-labelledby="trace-heading">
   <header>
-    <h2 id="count-heading">What counts as another lead?</h2>
-    <p>Mina gave four products five stars. Open up to three fictional profiles and change how close in time their five-star reviews must be to hers.</p>
+    <p class="category">Research results</p>
+    <h2 id="trace-heading">How far can you get by opening 500 profiles?</h2>
+    <p>Starting from one randomly chosen reviewer, the search reached <strong>92.2% of the 3,916 reviewers</strong> in our comparison group. It used only four public fields and never saw the campaign information we used to evaluate it.</p>
+  </header>
+  <div class="trace-stats">
+    <article>
+      <h3>Who was in the comparison group?</h3>
+      <p>We independently observed which products appeared in review recruitment campaigns and when. Reviewers who gave five stars to at least two of those products during their campaign windows formed the group.</p>
+      <p>These reviewers made up 9.9% of the 39,524 people in the study. They accounted for 89 of the 100 reviewers the algorithm ranked highest.</p>
+    </article>
+    <figure class="ranking-chart">
+      <figcaption>Share matching the campaign criteria</figcaption>
+      {% for label, proportion in [('All 39,524 reviewers',9.9),('Top 100 in the search',89)] %}
+      <div>
+        <p>{{ label }} <strong>{{ proportion }}%</strong></p>
+        <div class="bar"><span style="width:{{ proportion }}%"></span></div>
+      </div>
+      {% endfor %}
+      <p class="fine">We observed products and dates. We could not tell from a match alone whether someone received payment.</p>
+    </figure>
+  </div>
+  <details class="lab-note">
+    <summary>How often did the pattern appear in the 2023 Amazon archive?</summary>
+    <p>We ran a separate analysis of 13,742,903 verified-purchase five-star reviews dated January 1 through September 14, 2023. <strong>12.2%</strong> met our criteria for repeated connections, a burst of reviews and activity across multiple products. That percentage describes a pattern in the data. It cannot tell us how many reviews were fake.</p>
+    <a href="https://publictraces.net/results/2023/">Explore the archive results and change the thresholds ↗</a>
+  </details>
+</section>
+<section class="design graph" id="algorithm">
+  <h2>How the search works</h2>
+  <p class="section-intro">The algorithm needs just the reviewer, product, date and star rating. It builds a small part of the network as it goes. An investigator can retrace every connection without training a classifier, reading review text or downloading the entire platform.</p>
+  <ol class="flow">
+    <li><h3>Start with one person</h3><p>Open a reviewer’s profile and list the products they gave five stars.</p></li>
+    <li><h3>Look for overlap</h3><p>On those product pages, find other people who also gave five stars within 28 days of that review.</p></li>
+    <li><h3>Track who returns</h3><p>Each eligible profile you open adds one point to everyone you find alongside it, even when they share several products.</p></li>
+    <li><h3>Choose where to look next</h3><p>Open the highest-scoring unseen profile within a preset cap. Repeat until you reach your limit on profiles.</p></li>
+  </ol>
+  <p class="fine">The cap keeps the search moving beyond heavily connected reviewers. Their scores can keep growing as more profiles reveal them.</p>
+</section>
+<section class="lab graph" id="search-example" aria-labelledby="walk-heading">
+  <header>
+    <p class="category">Interactive example / Generated reviews</p>
+    <h2 id="walk-heading">How far do the connections take you?</h2>
+    <p>Run through the <a href="https://publictraces.net/explore/">Public Traces example</a> with {{ examples.traces.n_reviews }} fictional reviews from {{ examples.traces.n_reviewers }} people. Change how many profiles the search can open and how far apart the five-star reviews can be.</p>
   </header>
   <div class="controls">
     <fieldset class="options">
       <legend>Profiles opened</legend>
-      {% for opened in (1, 2, 3) %}
-      <label><input type="radio" name="opened" value="{{ opened }}"{% if opened == 3 %} checked{% endif %}><span>{{ opened }}</span></label>
+      {% for opened in (10, 20, 50, 100) %}
+      <label><input type="radio" name="opened" value="{{ opened }}"{% if opened == 100 %} checked{% endif %}><span>{{ opened }}</span></label>
       {% endfor %}
     </fieldset>
     <fieldset class="options">
       <legend>Time window</legend>
-      {% for window in (7, 28, 56) %}
+      {% for window in (14, 28, 56) %}
       <label><input type="radio" name="window" value="{{ window }}"{% if window == 28 %} checked{% endif %}><span>±{{ window }} days</span></label>
       {% endfor %}
     </fieldset>
   </div>
-  <div aria-live="polite" aria-atomic="true" class="count-output">
-    {% for case in examples.cases %}
-    <div data-window="{{ case.window }}" data-opened="{{ case.opened }}">
-      <div class="count-figure">
-        <div class="ledger">
-          {% for profile in case.profiles %}
-          <div class="entry {{ 'matched' if profile.matches else 'excluded' }}">
-            <b>{{ profile.name }}</b>
-            <div>
-              {% if profile.active %}
-                {% for pair in profile.pairs %}
-                <span>{{ pair.product }} · {{ pair.gap }} days apart{% if not pair.near %} <em>Outside window</em>{% endif %}</span>
-                {% endfor %}
-              {% else %}
-              <span>Unopened</span>
-              {% endif %}
-            </div>
-            <strong>{{ '+1' if profile.matches else '0' }}</strong>
-          </div>
-          {% endfor %}
-        </div>
-        <div class="counter">
-          <span>Mina’s count</span>
-          <strong>{{ case.count }}</strong>
-          <span>{{ case.pairs }} matching pairs<br>{{ case.count }} supporting profile{{ 's' if case.count != 1 }}</span>
-        </div>
-      </div>
-      <p class="observation"><strong>Two products, one point.</strong> Theo overlaps with Mina on both the lamp and the fan. Each profile contributes at most once.
-      {% if case.opened == 1 %}Open a second profile to see whether Noa adds another point.
-      {% elif case.window == 7 %}Noa’s kettle review falls 19 days away. Widen the window to include it.
-      {% elif case.opened == 2 %}Noa adds a point for the kettle. Open the third profile to check the clock.
-      {% elif case.window == 28 %}The clock reviews fall 36 days apart. Change the window to ±56 days to include Iris.
-      {% else %}All three profiles now contribute. The count changes because the time rule changed.
-      {% endif %}</p>
+  <div aria-live="polite" aria-atomic="true" class="search-runs">
+    {% for run in examples.traces.searches %}
+    {% for state in run.states %}
+    {% set n = state.opened %}
+    {% set reach = run.reached[n - 1] %}
+    <div class="run" data-window="{{ run.window }}" data-opened="{{ n }}">
+      <figure>
+        <figcaption>Reviewers reached <span>out of {{ examples.traces.n_reviewers }}</span></figcaption>
+        <svg viewBox="-6 -6 512 202" aria-hidden="true" focusable="false">
+          <path d="M0 0H500M0 95H500M0 190H500" stroke="#93aba7" fill="none"/>
+          <path d="M0 190L{{ run.points[:n] | join(' ') }}V190Z" fill="#20564e" opacity=".13"/>
+          <polyline points="0,190 {{ run.points | join(' ') }}" stroke="#68867f" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+          <polyline points="0,190 {{ run.points[:n] | join(' ') }}" stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none"/>
+          <circle cx="{{ n * 5 }}" cy="{{ run.points[n - 1].split(',')[1] }}" r="5.5" fill="currentColor"/>
+        </svg>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>Profiles opened</span><span>100</span></div>
+      </figure>
+      <article>
+        <h3><b>{{ reach }}</b> reviewers reached</h3>
+        <p>The algorithm opened {{ n }} profiles. It found the other {{ reach - n }} reviewers through connections on product pages.</p>
+        <p>One example is <strong>{{ state.profile | e }}</strong>, who appeared alongside {{ state.neighbors }} reviewers across {{ state.products }} shared product{{ 's' if state.products != 1 }}.</p>
+        <a href="https://publictraces.net/explore/b{{ n }}-c{{ examples.traces.score_cap }}-w{{ run.window }}/">Inspect this search on Public Traces ↗</a>
+      </article>
     </div>
     {% endfor %}
+    {% endfor %}
   </div>
-  <details class="lab-note">
-    <summary>Check the inputs and assumptions</summary>
-    <p>These 11 fictional reviews use day numbers on the same calendar. All three profiles have at least two five-star reviews. Noa also rated the lamp four stars, so that pair is excluded. The example fixes the order of profiles to isolate the counting rule.</p>
-    <a href="{{ static_url('examples/reviews.csv') }}" download>Download the 11 reviews (CSV)</a>
-  </details>
+  <p class="fine diagram-note">These saved runs use the research algorithm with a selection cap of {{ examples.traces.score_cap }}. A longer time window changes who is connected and can change the path the algorithm follows.</p>
 </section>
-<section class="design">
-  <h2>How the search chooses whom to inspect</h2>
-  <ol class="flow">
-    <li><h3>Open a profile</h3><p>The search starts from one reviewer. Each profile it opens spends one unit of a fixed budget.</p></li>
-    <li><h3>Find neighbors</h3><p>For each five-star review, look up other five-star reviews of that product within the time window.</p></li>
-    <li><h3>Record the evidence</h3><p>Keep each pair of dates and its product. Count each neighbor once per qualifying profile, even across products.</p></li>
-    <li><h3>Follow a lead</h3><p>Open the unexamined reviewer with the highest positive count within the selection cap. A reviewer’s count can keep growing above it.</p></li>
-  </ol>
-  <a class="plain-link" href="https://publictraces.net/explore/#count-path">Follow a full investigation ↗</a>
+<section class="design graph" id="applications">
+  <h2>From a search algorithm to a browser tool</h2>
+  <p class="section-intro">I built the Public Traces browser extension so people can follow connections on public Amazon pages, inspect the dates and products behind them, and export a record of what they saw. Gaps in coverage stay visible.</p>
+  <dl class="audiences">
+    <div><dt>Consumers</dt><dd>Before relying on a burst of glowing reviews, check whether the same people turn up together on unrelated products.</dd></div>
+    <div><dt>Agencies</dt><dd>Prioritize which products or sellers to examine when complaints cover more listings than a team can inspect by hand.</dd></div>
+    <div><dt>Watchdogs</dt><dd>Document a pattern across brands, check for ordinary explanations such as a product launch and show others how to reproduce the search.</dd></div>
+    <div><dt>Litigators</dt><dd>Organize a timeline of public observations, trace each connection to a product and date, and identify questions that require independent evidence.</dd></div>
+  </dl>
+  <nav class="story-links" aria-label="Use Public Traces">
+    <a href="https://publictraces.net/explore/#case-search">Follow the full search ↗</a>
+    <a href="https://publictraces.net/contribute/">Get the investigator ↗</a>
+    <a href="https://publictraces.net/research/">Research and results ↗</a>
+  </nav>
+  <p class="fine source-note">Public Traces grew out of my research with Ali Tosyali, Ethan Feldman and Anol Bhattacherjee. Our earlier <a href="https://doi.org/10.1073/pnas.2211932119">PNAS paper</a> studied the networks around sellers who bought fake reviews.</p>
 </section>
-<section class="notes">
-  <article>
-    <h2>What I built</h2>
-    <p>I connected our research method to a browser extension and a Python workflow for replaying the evidence. A reviewer can appear on multiple product pages. The investigator keeps the underlying observations and flags gaps in coverage.</p>
-    <p>The public site serves precomputed examples. The extension lets users inspect and export their cases locally.</p>
-    <p class="fine">Research with Ali Tosyali, Ethan Feldman and Anol Bhattacherjee. <a href="https://publictraces.net/research/">Read about the method and paper ↗</a></p>
-  </article>
-  <article>
-    <h2>What overlap can tell us</h2>
-    <p>A product launch or a community of enthusiasts can also produce a burst of similar reviews. A high count is a lead to investigate. It cannot establish that a person was paid.</p>
-    <p>Our archive analysis covered 13,742,903 verified-purchase five-star reviews in the Amazon Reviews 2023 dataset from January 1 through September 14, 2023. The results explorer shows how the measured pattern changes with the thresholds.</p>
-    <a class="plain-link" href="https://publictraces.net/results/2023/">Explore the archive results ↗</a>
-  </article>
-</section>
+<aside class="experience" aria-label="Professional experience">
+  <p>Consulting experience.</p>
+  <p>Expert witness experience.</p>
+  <a href="https://publictraces.net/contact/">Contact me ↗</a>
+</aside>
 {% endblock %}

@@ -1,6 +1,8 @@
 """Contracts for the public replays, cross-links and source-free build."""
 
 import json
+import math
+import shutil
 import subprocess
 import sys
 from dataclasses import replace
@@ -36,9 +38,20 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert [a.get_text(strip=True) for a in nav] == ["Home", "Research", "CV", "ML Engineering"]
     assert nav[-1]["href"] == "engineering/"
     assert not page("").select(".project-link")
-    studies = page("engineering").select(".project-link")
-    assert len(studies) == 3
-    for slug in ("neurovit", "knowledge-base", "public-traces"):
+    landing = page("engineering")
+    studies = landing.select(".project-link")
+    assert len(studies) == 4
+    assert not landing.select(".reproduce, .download")
+    assert landing.select_one('a[href="https://boldsignal.ai/"]')
+    assert landing.select_one('#contact a[href^="mailto:"]')
+    assert "Expert witness experience." in landing.select_one("#contact").get_text()
+    comparison = (
+        '[data-work-id="pub-overgoor-2022-simplicity"] '
+        'a[href="../engineering/visual-complexity/"]'
+    )
+    assert page("research").select_one(comparison)
+    assert not page("cv").select_one(comparison)
+    for slug in ("neurovit", "visual-complexity", "knowledge-base", "public-traces"):
         route = f"engineering/{slug}"
         study = page(route)
         assert any(a["href"] == f"../{route}/" for a in studies)
@@ -47,7 +60,11 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
         assert study.select_one('link[rel="canonical"]')["href"] == f"https://gijsovergoor.com/{route}/"
         assert f"/{route}/</loc>" in (output / "sitemap.xml").read_text()
         assert len(study.select("h1")) == 1
-        assert not study.select("script[src], form, iframe")
+        assert not study.select("form, iframe, .reproduce, .download")
+        scripts = [tag["src"] for tag in study.select("script[src]")]
+        assert scripts == (
+            ["../../static/js/photo-lab.mjs"] if slug == "visual-complexity" else []
+        )
         assert "job search" not in study.main.get_text().lower()
 
 
@@ -71,14 +88,102 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
         (output / "engineering/neurovit/index.html").read_bytes(), "html.parser"
     )
     stages = [node["value"] for node in study.select('input[name="stage"]')]
-    assert stages == ["patches", "layers", "regions", "features"]
+    assert stages == ["patches", "layers", "regions", "lora", "features"]
     assert stages == [node["data-stage"] for node in study.select("[data-stage]")]
+    assert study.select_one('input[name="stage"][checked]')["value"] == "lora"
+    adapters = [item["value"] for item in study.select('input[name="adapter"]')]
+    assert adapters == ["a", "b", "shared"]
+    assert adapters == [node["data-adapter"] for node in study.select("[data-adapter]")]
+    assert f"{25683 * 33:,}" in study.select_one(".parameter-note").text
+    assert "BrainLoRA" in study.select_one(".method-context").get_text()
+    assert [section["id"] for section in study.select("main > section[id]")] == [
+        "exploration", "airbnb", "navigability", "subject-adaptation", "neuroad",
+    ]
+    predicted, measured = study.select(".area-chart")
+    assert len(predicted.select("li")) == len(measured.select("li")) == 18
+    assert [e.b.text for e in predicted.select(".highlight")] == [".30", ".44", ".40"]
+    assert [e.b.text for e in measured.select(".highlight")] == [".32"]
+    assert [e.text for e in study.select(".occupancy tbody tr td:first-of-type")] == [
+        ".010 (.002)", ".010 (.002)", ".005 (.002)",
+    ]
     assert len(study.select(".feature-grid span")) == 18
     assert [node.text for node in study.select(".scene")] == ["RSC", "PPA", "OPA"]
     assert [node.text for node in study.select(".bar-group b")] == ["4.59", "4.00"]
     assert study.select_one('#neuroad a[href="https://boldsignal.ai/science"]')
     assert not list(output.rglob("*.pdf"))
     assert not list(output.rglob("*.db"))
+
+
+def test_photo_lab_operates_on_local_pixels_only(output: Path) -> None:
+    folder = output / "engineering/visual-complexity"
+    lab = BeautifulSoup((folder / "index.html").read_bytes(), "html.parser")
+    assert "connect-src 'none'" in lab.select_one("meta[http-equiv]")["content"]
+    assert lab.select_one('#files[type="file"][multiple]')
+    assert [e["value"] for e in lab.select('input[name="dimension"]')] == [
+        "color", "brightness", "edges",
+    ]
+    scripts = output / "static/js"
+    for filename in ["photo-lab.mjs", "photo-worker.mjs", "photo-measures.mjs"]:
+        source = (scripts / filename).read_text()
+        assert all(api not in source for api in ["fetch(", "XMLHttpRequest", "sendBeacon("])
+    assert (scripts / "ijrm-license.txt").exists()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is required to run browser math")
+def test_browser_measurements_on_known_pixels(output: Path) -> None:
+    script = """
+        import {measure} from './photo-measures.mjs';
+        const results = [];
+        for (const split of [0, 16, 32]) {
+          const pixels = new Uint8ClampedArray(4 * 32 * 32);
+          for (let i=0; i<1024; i++) {
+            const value = i % 32 < split ? 255 : 0;
+            pixels.set([value, value, value, 255], 4 * i);
+          }
+          const {scores,maps} = measure(pixels,32,32);
+          results.push([scores, maps.edges.filter(x=>x===255).length]);
+        }
+        process.stdout.write(JSON.stringify(results));
+    """
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script], cwd=output / "static/js",
+        check=True, capture_output=True, text=True,
+    )
+    black, half, white = json.loads(result.stdout)
+    for scores, count in (black, white):
+        assert scores["brightness"] == scores["edges"] == count == 0
+        assert scores["color"] < 0.001
+    scores, count = half
+    assert scores["brightness"] == pytest.approx(math.log(2))
+    assert count == 30
+    assert scores["edges"] == pytest.approx(100 * count / 1024)
+
+
+def test_three_mcp_tasks_and_paper_sources(output: Path) -> None:
+    study = BeautifulSoup(
+        (output / "engineering/knowledge-base/index.html").read_bytes(), "html.parser"
+    )
+    assert [e["data-task"] for e in study.select("[data-task]")] == ["recall", "journal", "review"]
+    assert 'journal="jmr"' in study.select_one('[data-task="journal"]').get_text()
+    assert [item["href"] for item in study.select('[data-task="review"] a')] == [
+        "https://doi.org/10.1073/pnas.2211932119", "https://doi.org/10.1287/isre.2023.0339",
+    ]
+
+
+def test_public_traces_replays_match_the_selected_demo(output: Path) -> None:
+    study = BeautifulSoup(
+        (output / "engineering/public-traces/index.html").read_bytes(), "html.parser"
+    )
+    assert len(study.select(".run")) == 12
+    assert [x.text for x in study.select(".audiences dt")] == [
+        "Consumers", "Agencies", "Watchdogs", "Litigators",
+    ]
+    expected = {14: (71, 87, 116, 157), 28: (91, 107, 141, 164), 56: (114, 146, 163, 173)}
+    for days, totals in expected.items():
+        for budget, reach in zip((10, 20, 50, 100), totals, strict=True):
+            view = study.select_one(f'[data-window="{days}"][data-opened="{budget}"]')
+            assert int(view.h3.b.string) == reach
+            assert view.a["href"] == f"https://publictraces.net/explore/b{budget}-c5-w{days}/"
 
 
 def test_retrieval_permits_bibliography_and_rank_fields_only() -> None:

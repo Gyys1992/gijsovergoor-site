@@ -1,0 +1,76 @@
+{% extends "engineering/base.html.j2" %}
+{% block page_styles %}
+  {{ super() }}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="{{ static_url('css/photo-lab.css') }}">
+  <script type="module" src="{{ static_url('js/photo-lab.mjs') }}"></script>
+{% endblock %}
+{% block study %}
+<header class="eng-intro">
+  <h1>Visual Complexity</h1>
+  <p class="lede">How much detail should a brand put in an Instagram photo? My coauthors and I studied how people responded to color, light and edges. I turned those measures into a tool you can use to compare different shots of the same product.</p>
+</header>
+<section class="lab complexity" id="photo-lab" aria-labelledby="photo-heading">
+  <header>
+    <p class="category">In-browser photo comparison</p>
+    <h2 id="photo-heading">Compare your photos</h2>
+    <p>Start with three shots of an espresso cup or choose your own images. Select a measure to sort from high to low. Switch on the map to see which parts of each image contribute.</p>
+  </header>
+  <div class="photo-actions" id="chooser" hidden>
+    <label class="choose-files"><span>Choose photos</span><input id="files" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="data-note"></label>
+    <button id="samples" type="button">Use examples</button>
+    <span class="fine" id="data-note">Up to 8 JPG, PNG or WebP files. Photos stay in this browser.</span>
+  </div>
+  <div class="photo-options" id="sorting" hidden>
+    <fieldset class="options comparison">
+      <legend class="hidden-label">Rank photos by</legend>
+      {% for key, name in [('color','Color complexity'),('brightness','Luminance variation'),('edges','Edge density')] %}
+      <label><input type="radio" name="dimension" value="{{ key }}"{% if loop.first %} checked{% endif %}><span>{{ name }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <label class="view-switch"><input type="checkbox" id="maps">Show measurement maps</label>
+  </div>
+  <div id="sample-view">
+    <img id="espresso" src="{{ static_url('images/espresso-comparison.jpg') }}" width="2172" height="724" alt="An espresso cup on a plain surface, against bold colors and on a busy café table.">
+    <noscript><p>Enable JavaScript to analyze the sample or compare your own photos locally.</p></noscript>
+  </div>
+  <p id="message" role="status" class="fine"></p>
+  <ol id="comparisons" aria-label="Photos ranked by the selected measure"></ol>
+  <template id="photo-item">
+    <li>
+      <canvas role="img"></canvas>
+      <div class="photo-label"><span class="photo-name"></span><b class="score"></b></div>
+    </li>
+  </template>
+  <div id="map-note" class="observation" hidden></div>
+  <details id="all-measures" class="lab-note" hidden>
+    <summary>See all measurements</summary>
+    <table>
+      <thead><tr><th scope="col">Photo</th><th scope="col">Color</th><th scope="col">Luminance</th><th scope="col">Edges</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p>Color uses a CIELAB colorfulness score. Luminance is entropy in nats. Edge density is the percentage of pixels detected as edges.</p>
+  </details>
+</section>
+<section class="notes study-pair">
+  <article>
+    <h2>What happened on Instagram?</h2>
+    <p>We studied about 150,000 posts from 633 brands in 27 industries. For each of these three measures, the expected number of likes first rose and then fell as the image became more complex.</p>
+    <p>The curves peaked at different places. On the study’s 0–1 scales, the fitted peaks were .15 for color, .91 for luminance and .43 for edge density. These positions depend on the range of photos in that study.</p>
+    <p><strong>How I’d use it.</strong> Pick two shots of the same product that differ on one dimension. Keep the audience and copy the same and test them. The ranking describes the photos and does not predict how many likes they’ll receive.</p>
+  </article>
+  <article>
+    <h2>What the browser computes</h2>
+    <p>I adapted the three pixel-level measures from our <a href="https://github.com/Gyys1992/IJRM_visual_complexity">published MATLAB code</a>. The original study also examined the number of objects, irregularity and asymmetry in their arrangement.</p>
+    <p>The tool resizes each image proportionally to at most 512 pixels on its longest side and puts transparent areas on white. Use images with similar dimensions and framing for a closer comparison.</p>
+    <details class="lab-note">
+      <summary>Formulas and implementation choices</summary>
+      <p><strong>Color.</strong> Convert pixels to CIELAB. Multiply mean chroma by 0.94 and add the square root of the sum of sample variances along the a* and b* axes.</p>
+      <p><strong>Luminance.</strong> Apply the repository’s 0.5 gamma adjustment, compute weighted 8-bit luma, and sum −<i>p</i> ln(<i>p</i>) over the observed levels.</p>
+      <p><strong>Edges.</strong> Divide the number of Canny edge pixels by the total pixel count. The browser uses Gaussian smoothing, gradient thinning and two thresholds. Image resizing and the browser’s Canny implementation can produce values different from MATLAB.</p>
+      <a href="{{ static_url('js/photo-measures.mjs') }}">Inspect the browser calculations</a> · <a href="{{ static_url('js/ijrm-license.txt') }}">Source license</a>
+    </details>
+  </article>
+</section>
+<p class="fine source-note">Gijs Overgoor, William Rand, Willemijn van Dolen and Masoud Mazloom (2022). <a href="https://doi.org/10.1016/j.ijresmar.2021.12.005">Simplicity is not key</a>, <i>International Journal of Research in Marketing</i>, 39(3), 639–655, Figure 4. The coffee images are AI-generated examples created for this tool.</p>
+{% endblock %}

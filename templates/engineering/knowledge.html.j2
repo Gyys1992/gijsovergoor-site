@@ -2,12 +2,57 @@
 {% block study %}
 <header class="eng-intro">
   <h1>Marketing Knowledge Base</h1>
-  <p class="lede">I wanted to find papers even when I didn’t know the words their authors used. I built a local search engine that pairs keyword search with embeddings and lets me check a result against the original passage.</p>
+  <p class="lede">Sometimes I remember the question a paper asked, but I can’t remember who wrote it or exactly what they found. I built a local search engine and a read-only Model Context Protocol (MCP) server so I can ask my AI assistant to look through my own library with me.</p>
+  <nav class="story-links" aria-label="Knowledge Base case study">
+    <a href="#workflow">How I use it</a>
+    <a href="#rankings">Compare rankings</a>
+    <a href="#build-your-own">Build your own MCP server</a>
+  </nav>
 </header>
-<section class="lab search" aria-labelledby="search-heading">
+<section class="lab search workbench" id="workflow" aria-labelledby="workflow-heading">
+  <header>
+    <h2 id="workflow-heading">Three reasons I built it</h2>
+    <p>Choose a research task to see what I ask my assistant and which sources I check.</p>
+  </header>
+  <fieldset class="options comparison">
+    <legend class="hidden-label">Research task</legend>
+    {% for task, label in [('recall','Find a paper'),('journal','Target a journal'),('review','Review a manuscript')] %}
+    <label><input type="radio" name="task" value="{{ task }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% set tv = examples.questions[0] %}
+  {% set reviews = examples.questions[1] %}
+  <div aria-live="polite" aria-atomic="true" class="tasks">
+    <article data-task="recall">
+      <blockquote>“I remember a paper about people switching channels during commercials. What was it called?”</blockquote>
+      <div>
+        <h3>I can start with a fragment.</h3>
+        <p>The paper I had in mind used the word <em>zapping</em>. When I searched for viewers switching channels, <a href="https://doi.org/{{ tv.vector[0].doi | e }}">{{ tv.vector[0].title | e }}</a> came up first by meaning and fourth by keyword.</p>
+        <p class="tool-line"><code>hybrid_papers</code> searches 3,285 papers with both methods.</p>
+      </div>
+    </article>
+    <article data-task="journal">
+      <blockquote>“Use only the <i>Journal of Marketing Research</i>. What has it published on the same question?”</blockquote>
+      <div>
+        <h3>I choose which papers the assistant can retrieve.</h3>
+        <p>I can start with my field’s journals or narrow the search to one. With the journal filter, <strong>399 papers</strong> were eligible before ranking. The first result changed from <a href="https://doi.org/{{ tv.hybrid[0].doi | e }}">{{ tv.hybrid[0].cite_key }}</a> in <i>Marketing Science</i> to <a href="https://doi.org/{{ tv.hybrid[2].doi | e }}">{{ tv.hybrid[2].title | e }}</a>.</p>
+        <p class="tool-line"><code>hybrid_papers</code> with <code>journal="jmr"</code>. I check that each citation in the answer came from the selected set.</p>
+      </div>
+    </article>
+    <article data-task="review">
+      <blockquote>“I’m reviewing a claim about how people spot fake reviews. Which papers should I read before suggesting a citation?”</blockquote>
+      <div>
+        <h3>I check what the authors actually tested.</h3>
+        <p>The first match is <a href="https://doi.org/{{ reviews.hybrid[0].doi | e }}">our paper on identifying buyers of fake reviews</a> through network structure. The second, <a href="https://doi.org/{{ reviews.hybrid[1].doi | e }}">Yin, Bond and Zhang</a>, asked people to classify reviews as real or fake. That’s the experiment I’d read for this claim.</p>
+        <p class="tool-line"><code>get_passages</code> takes me from a citation key to the exact lines in the paper.</p>
+      </div>
+    </article>
+  </div>
+</section>
+<section class="lab search" id="rankings" aria-labelledby="search-heading">
   <header>
     <h2 id="search-heading">Compare the rankings</h2>
-    <p>Choose a saved search, then change the ranking method. Each list shows three results from the same 3,285 papers.</p>
+    <p>These are saved searches across all 3,285 papers. Compare the first three results by keyword, by meaning (vector similarity), or by both together (hybrid).</p>
   </header>
   <fieldset class="options subjects">
     <legend>Question</legend>
@@ -69,14 +114,16 @@
     <p>For hybrid search, I keep the first 100 papers from each list. Each appearance adds <code>1 / (10 + rank)</code>. A paper ranked fourth and first gets <code>1/14 + 1/11 ≈ 0.1623</code>. A missing rank contributes zero. I check the paper itself before using it to support a claim.</p>
   </details>
 </section>
-<section class="design">
-  <h2>From a journal alert to a source passage</h2>
+<section class="design" id="build-your-own">
+  <h2>Build an MCP server for your own field</h2>
+  <p class="section-intro">You can build a small version around a reading list and a folder of papers. MCP gives an assistant a standard way to call your search tools. You decide which collections to index and what the tools can return.</p>
   <ol class="flow">
-    <li><h3>Discover</h3><p>A weekly check finds new journal records. I keep titles and abstracts separate from papers I have processed.</p></li>
-    <li><h3>Index</h3><p>I group each paper into up to five sections. Hashes identify what changed so the refresh can reuse unchanged vectors.</p></li>
-    <li><h3>Retrieve</h3><p>A Python service combines the two rankings. I use it from the command line or through read-only Model Context Protocol tools.</p></li>
-    <li><h3>Verify</h3><p>I follow the citation key back to the full text. Line numbers and a content hash let me check the passage again.</p></li>
+    <li><h3>Pick the collection</h3><p>Give each paper a stable key, journal and year. My weekly journal watch keeps new titles and abstracts separate until I’ve processed the papers.</p></li>
+    <li><h3>Index the sections</h3><p>Pair SQLite FTS5 with local MiniLM embeddings. I group each paper into up to five sections and refresh only the vectors whose inputs changed.</p></li>
+    <li><h3>Connect an assistant</h3><p>Expose a read-only search tool through MCP. Apply journal and year filters before ranking. Return titles, citation keys and links.</p></li>
+    <li><h3>Check the source</h3><p>Add a passage lookup by citation key. Mine returns text, line numbers and a content hash so I can check the same passage again.</p></li>
   </ol>
+  <a class="plain-link" href="https://modelcontextprotocol.io/docs/develop/build-server">Guide to building an MCP server ↗</a>
 </section>
 <section class="notes">
   <article>

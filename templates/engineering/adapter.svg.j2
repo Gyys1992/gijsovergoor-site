@@ -1,0 +1,39 @@
+<svg class="adapter-plot" viewBox="0 0 530 255" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="#504378"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M78 104H116Q126 104 126 94V65Q126 55 136 55H167"/>
+    <path d="M340 55H445"/>
+    <path class="residual" d="M78 104H116Q126 104 126 114V168Q126 178 136 178H167"/>
+  </g>
+  <circle cx="126" cy="104" r="4" fill="currentColor"/>
+  <g font-size="18" text-anchor="middle" fill="currentColor" font-weight="600">
+    {% for row in range(8) %}
+    <rect x="26" y="{{ 57 + row * 12 }}" height="9" width="52" fill="currentColor" opacity="{{ [0.54,0.84,0.37,0.97,0.65,0.25,0.7,0.46][row] }}"/>
+    {% endfor %}
+    <text x="53" y="174">768</text>
+    <text x="53" y="196">inputs</text>
+    <rect x="168" y="25" width="172" height="60" rx="5" fill="currentColor"/>
+    <text fill="#fff" x="254" y="50">Shared</text>
+    <text fill="#fff" x="254" y="72">prediction</text>
+    <g class="residual">
+      <rect x="168" y="143" width="108" height="70" rx="5" stroke="currentColor" stroke-width="2" fill="#fcf8f0"/>
+      <text x="222" y="172">Shared</text>
+      <text x="222" y="195">768 → 32</text>
+      {% for key,label,y in [('a','A',113),('b','B',190)] %}
+      <g class="branch branch-{{ key }}">
+        <path d="M276 178C302 178 298 {{ y+22 }} 320 {{ y+22 }} M420 {{ y+22 }}H448Q470 {{ y+22 }} 470 {{ y }}V79" stroke="#20564e" fill="none" stroke-width="3"/>
+        <rect x="320" y="{{ y }}" width="100" height="44" rx="4" fill="#20564e"/>
+        <text x="370" y="{{ y+28 }}" fill="white">LoRA {{ label }}</text>
+      </g>
+      {% endfor %}
+    </g>
+    <circle cx="470" cy="55" r="23" fill="#fcf8f0" stroke="currentColor" stroke-width="2"/>
+    <text class="residual" x="470" y="64" font-size="28">+</text>
+    <path class="shared-tick" d="M459 56l8 8 14 -17" stroke="currentColor" stroke-width="4" fill="none"/>
+    <text x="470" y="21">Output</text>
+  </g>
+</svg>

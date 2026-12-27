@@ -3,87 +3,36 @@
 {% include 'engineering/room.svg.j2' %}
 <header class="eng-intro">
   <h1>NeuroViT</h1>
-  <p class="lede">Can you picture yourself walking into this hotel room? We built a vision transformer that predicts how the visual cortex responds to an image. The features it learned led us to test whether the way a room is photographed changes people’s intention to book.</p>
-  <a class="plain-link" href="#navigability">See the hotel experiment ↓</a>
+  <p class="lede">What makes someone choose one hotel photo over another? We built a vision model to predict how the brain responds to images. Following the pattern across 18 visual areas led us to a feature of hotel photos we hadn’t thought to test.</p>
+  <nav class="story-links" aria-label="NeuroViT case study">
+    <a href="#exploration">Brain-guided exploration</a>
+    <a href="#airbnb">Airbnb demand</a>
+    <a href="#navigability">Hotel experiment</a>
+    <a href="#subject-adaptation">Architecture &amp; LoRA</a>
+    <a href="#neuroad">NeuroAd</a>
+  </nav>
 </header>
-<section class="lab vision" aria-labelledby="model-heading">
-  <header>
-    <h2 id="model-heading">From one image to 18 features</h2>
-    <p>Select a stage to follow the image through NeuroViT. We use measured brain responses during training. A new photograph is all the trained model needs.</p>
-  </header>
-  <fieldset class="options stages">
-    <legend class="hidden-label">Architecture stage</legend>
-    {% for key, label in [('patches','Image patches'),('layers','DINOv2 layers'),('regions','Brain regions'),('features','18 features')] %}
-    <label><input type="radio" name="stage" value="{{ key }}"{% if loop.first %} checked{% endif %}><span><b>0{{ loop.index }}</b>{{ label }}</span></label>
-    {% endfor %}
-  </fieldset>
-  <div class="model-display" aria-live="polite">
-    <article data-stage="patches">
-      <div class="model-graphic">
-        <svg viewBox="0 0 600 350" aria-hidden="true"><use href="#room-sketch"/></svg>
-        <span class="patch-grid"></span>
-      </div>
-      <div>
-        <p class="category">01 / Input</p>
-        <h3>Where could you walk?</h3>
-        <p>The bed fills much of the image. The strip of floor beside it gives you a sense of how to move through the room.</p>
-        <p>DINOv2 divides the image into patches. It represents each patch and the image as a whole, keeping information about both local details and the wider scene.</p>
-      </div>
-    </article>
-    <article data-stage="layers">
-      <div class="model-graphic">
-        {% include 'engineering/layers.svg.j2' %}
-      </div>
-      <div>
-        <p class="category">02 / Frozen backbone</p>
-        <h3>Read five layers in one pass.</h3>
-        <p>We keep DINOv2’s weights fixed and take patch and whole-image vectors from layers 2, 4, 6, 8 and 10. Each vector has 768 values.</p>
-        <p>Earlier layers capture local structure such as edges and textures. Deeper layers combine details into representations of objects and scenes.</p>
-      </div>
-    </article>
-    <article data-stage="regions">
-      <div class="model-graphic">
-        {% include 'engineering/regions.svg.j2' %}
-      </div>
-      <div>
-        <p class="category">03 / Learned spatial attention</p>
-        <h3>Each region learns where to look.</h3>
-        <p>For each of 38 brain regions, the model learns which patches matter in each layer and how to combine the layers. It predicts activity at 25,683 locations on the cortical surface.</p>
-        <p>We trained these mappings using fMRI recordings from eight participants in the Natural Scenes Dataset. Small participant-specific adjustments account for individual differences during training.</p>
-      </div>
-    </article>
-    <article data-stage="features">
-      <div class="model-graphic feature-grid">
-        {% for label in ['V1–V3d L','V1–V3d R','V1–V3v L','V1–V3v R','hV4','RSC','PPA','OPA','EBA','FBA1','FBA2','OFA','FFA1','FFA2','OWFA','VWFA1','VWFA2','mFS'] %}
-        <span{% if label in ['RSC','PPA','OPA'] %} class="scene"{% endif %}>{{ label }}</span>
-        {% endfor %}
-      </div>
-      <div>
-        <p class="category">04 / NeuroViT-18</p>
-        <h3>Give each feature a name.</h3>
-        <p>We use the shared prediction, averaging across locations within each of 18 visual areas. Each image now has 18 values we can use in a statistical model.</p>
-        <p>Three areas associated with scene processing stood out in our hotel research. <strong>RSC, PPA and OPA</strong> pointed us toward spatial layout and a new question about navigability.</p>
-        <a href="#navigability">Follow that finding ↓</a>
-      </div>
-    </article>
-  </div>
-  <p class="fine diagram-note">Architecture illustration. The room, patch grid and connections are schematic. The model has not scored this drawing.</p>
-</section>
-<section id="navigability" class="design finding">
-  <p class="category">The hotel experiment</p>
-  <h2>What if the photo shows a way through the room?</h2>
+{% include "engineering/exploration.html.j2" %}
+<section id="navigability" class="design finding" aria-labelledby="hotel-heading">
+  <p class="category">03 / From discovery to experiment</p>
+  <h2 id="hotel-heading">Could you picture yourself walking through the room?</h2>
   <div class="notes">
     <article>
-      <h3>From a feature to a hypothesis</h3>
-      <p>We wondered whether people respond to how easy a space looks to enter and move through. Across 231 scenes, the model’s predicted response in the retrosplenial cortex (RSC) correlated with people’s navigability ratings (<i>r</i> = .50, <i>p</i> &lt; .001). The pooled correlation within scene types was .25.</p>
-      <p>In a preregistered experiment, we randomly assigned 498 U.S. participants to one of two hotel listings. Each showed five photos. For example, one room photo showed a path beside the bed. In the other, the bed filled the frame.</p>
+      <h3>How we arrived at navigability</h3>
+      <p>We had now seen the same three areas in hotel choices and Airbnb demand. Neuroscientists study these areas to understand how people find their way through a space. Looking back at the photos, we wondered whether a guest could see a path into the room and around the furniture.</p>
+      <p>That gave us a hypothesis. A photo might make a room more appealing by making it look easier to move through. We call this <strong>perceived navigability</strong>.</p>
+      <p>We checked 231 independently rated scenes. The RSC feature tracked how easy people thought each space was to navigate (<i>r</i> = .50, <i>p</i> &lt; .001). Within scene types, the pooled correlation was .25.</p>
+      <h3>Testing a change in framing</h3>
+      <p>We randomly showed 498 U.S. participants one of two five-photo hotel listings. Those who saw the more navigable version reported a <strong>higher intention to book</strong>. We asked how likely they were to book right away on a 0–10 scale.</p>
       <details class="lab-note">
-        <summary>What else did we measure?</summary>
-        <p>Willingness to consider the listing averaged 7.81 versus 7.51 on the same 0–10 scale, <i>t</i>(496) = 1.41, <i>p</i> = .160, Cohen’s <i>d</i> = 0.13. We measured stated intentions. The experiment leaves open how booking behavior would change in the field and which other aspects of layout the RSC feature captures.</p>
+        <summary>Study design and second outcome</summary>
+        <p>Each version showed an entrance, lobby, bar, guest room and bathroom. A pretest confirmed that all five pairs differed in perceived navigability. The two drawings illustrate the guest room comparison.</p>
+        <p>Willingness to consider the listing averaged 7.81 versus 7.51 on the same 0–10 scale, <i>t</i>(496) = 1.41, <i>p</i> = .160, Cohen’s <i>d</i> = 0.13. <a href="https://aspredicted.org/ii4862.pdf">Preregistration #251964 ↗</a></p>
       </details>
-      <p class="fine source-note">NeuroViT research with Hang-Yee Chan, William Rand, Willemijn van Dolen and H. Steven Scholte. The architecture and experiment refer to our December 2026 manuscript, Figure 2 and pp. 26–28. <a href="https://scholar.smu.edu/business_marketing_research/61/">Earlier working paper at SMU Scholar ↗</a></p>
     </article>
     <figure class="booking" aria-labelledby="booking-label">
+      <p class="category">Hotel booking intention</p>
+      <p class="key-number">+0.59 <span>points out of 10</span></p>
       <div class="framings" role="group" aria-label="Illustrations of two ways to frame a room">
         <div>
           <svg viewBox="0 0 600 350" role="img" aria-label="A wide view leaves a visible path beside the bed."><use href="#room-sketch"/></svg>
@@ -119,16 +68,19 @@
         <div class="bar low"><span style="width:40%"></span></div>
         <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
       </div>
-      <p class="delta"><b>+0.59 points</b> in reported booking intention for the more navigable set.</p>
       <figcaption class="fine"><i>t</i>(496) = 2.13 · <i>p</i> = .034 · Cohen’s <i>d</i> = 0.19</figcaption>
     </figure>
   </div>
+  <p class="interpretation"><strong>What we discovered.</strong> The brain responses pointed us to a way of framing a room that changed people’s stated booking intentions. The Airbnb data link those scene features to actual occupancy. How much of that link comes from navigability itself remains an open question.</p>
 </section>
+{% include "engineering/architecture.html.j2" %}
+<p class="fine source-note">I developed NeuroViT with Hang-Yee Chan, William Rand, Willemijn van Dolen and H. Steven Scholte. The figures here draw on our December 2026 manuscript, Figures 2 and 5, Table 3, pp. 25–28 and Web Appendix B. <a href="https://scholar.smu.edu/business_marketing_research/61/">Working paper at SMU Scholar ↗</a></p>
 <section class="design video" id="neuroad">
   <p class="category">From photographs to video</p>
   <h2>NeuroAd and BoldSignal</h2>
-  <p>In a separate project with Hang-Yee Chan, we study how people process video advertising. We estimate neural responses from the content of a commercial and compare those estimates with independent measurements.</p>
+  <p>Hang-Yee Chan and I built NeuroAd to study how people process video advertising. We estimate neural responses from the content of a commercial and compare those estimates with independent measurements.</p>
   <p>Our consumer evaluation sample covers 2,349 ads from 172 brands. We separately compared selected model estimates with measured fMRI responses for 37 U.S. and 32 Dutch ads. Agreement varied by neural target and sample.</p>
+  <p>We co-founded <a href="https://boldsignal.ai/">BoldSignal</a> to bring that research into creative decisions. We help brands compare video ads alongside the campaign results they already measure.</p>
   <a class="plain-link" href="https://boldsignal.ai/science">Explore the science at BoldSignal ↗</a>
 </section>
 {% endblock %}

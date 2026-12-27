@@ -20,7 +20,7 @@ from site_builder.models import (
     PublicSnapshot,
     PublicStatus,
 )
-from site_builder.replay import WINDOWS, overlap, rankings
+from site_builder.replay import rankings
 
 LOGGER = logging.getLogger(__name__)
 
@@ -52,19 +52,20 @@ def asset_url(current_route: str, asset: str) -> str:
 
 
 def _examples(directory: Path) -> dict[str, object]:
-    """Package exactly the two public inputs and the Python that renders them."""
+    """Keep the previously shared archive stable, separate from the new web demo."""
     papers = directory / "retrieval.json"
     reviews = directory / "reviews.csv"
     replay = Path(__file__).with_name("replay.py")
     with ZipFile(directory / "examples.zip", "w") as archive:
         for path in (replay, papers, reviews):
             archive.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)
-    return {
-        "questions": rankings(papers),
-        "cases": [
-            overlap(reviews, window, opened) for window in WINDOWS for opened in (1, 2, 3)
-        ],
-    }
+    traces = json.loads((directory / "public-traces.json").read_text(encoding="utf-8"))
+    for run in traces["searches"]:
+        run["points"] = [
+            f"{i * 5},{190 * (1 - count / traces['n_reviewers']):.2f}"
+            for i, count in enumerate(run["reached"], start=1)
+        ]
+    return {"questions": rankings(papers), "traces": traces}
 
 
 def project_status_text(project: PublicProject) -> str:
@@ -197,27 +198,33 @@ def build_site(config: SiteConfig) -> BuildResult:
         ),
         "engineering": (
             "engineering/index.html.j2",
-            "ML Engineering — Gijs Overgoor",
-            "Explore the machine learning systems behind my research on images, "
-            "literature search and coordinated reviews.",
+            "ML Engineering for Marketing — Gijs Overgoor",
+            "Marketing professor, machine learning engineer and BoldSignal co-founder. "
+            "Explore my work in computer vision, research tools and platform integrity.",
         ),
         "engineering/neurovit": (
             "engineering/neurovit.html.j2",
-            "NeuroViT — Gijs Overgoor",
-            "Follow a hotel photo through a brain-aligned vision transformer. "
-            "See how a model feature led us to test whether room layout affects booking intent.",
+            "NeuroViT and brain-guided exploration — Gijs Overgoor",
+            "Explore subject-specific LoRA and the brain responses that led us from hotel "
+            "choices and Airbnb occupancy to an experiment on navigability.",
+        ),
+        "engineering/visual-complexity": (
+            "engineering/complexity.html.j2",
+            "Visual Complexity Photo Lab — Gijs Overgoor",
+            "Rank photos by color, luminance and edge density in your browser. "
+            "Explore three measures from our study of brand posts on Instagram.",
         ),
         "engineering/knowledge-base": (
             "engineering/knowledge.html.j2",
             "Marketing Knowledge Base — Gijs Overgoor",
-            "Compare keyword, vector and hybrid rankings on three saved research questions. "
-            "See how I index articles, verify sources and test retrieval on a laptop.",
+            "I built an MCP server to find papers from memory, search within a journal and "
+            "check citations. Compare keyword and vector rankings and build your own server.",
         ),
         "engineering/public-traces": (
             "engineering/traces.html.j2",
             "Public Traces — Gijs Overgoor",
-            "Follow a graph search for coordinated reviews. Change the time window, "
-            "inspect the supporting records and reproduce a count in Python.",
+            "How I developed a lightweight search algorithm for unusual connections between "
+            "reviewers and turned it into a browser tool for investigating coordinated reviews.",
         ),
         "job-market": (
             "job_market.html.j2",

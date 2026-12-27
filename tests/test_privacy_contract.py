@@ -68,6 +68,8 @@ TEXT_SUFFIXES = {
     ".py",
     ".xml",
     ".json",
+    ".js",
+    ".mjs",
     ".svg",
     ".csv",
 }

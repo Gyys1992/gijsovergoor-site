@@ -38,25 +38,35 @@ updating the expected inventory in `tests/test_content_contract.py`.
 
 ## Engineering pages
 
-The application link is [ML Engineering](https://gijsovergoor.com/engineering/).
-The three case studies live under `templates/engineering/`. They share the
-academic header, footer and typography. Research project IDs connect the two
-sections. The site renders every demo state in Python. HTML controls select
-the visible state without contacting a service.
+[ML Engineering](https://gijsovergoor.com/engineering/) connects the research
+record with four case studies in `templates/engineering/`. Use stable work IDs
+for related links on Research. Keep project inquiries on the engineering track.
 
-The downloadable ZIP contains only `site_builder/replay.py`, the selected
-bibliographic metadata and ranks in `static/examples/retrieval.json`, and
-the fictional records in `static/examples/reviews.csv`. Run
-`python -m site_builder.replay` to inspect the calculations. A release build
-recreates the ZIP from those files. No trained model or database is needed.
+* NeuroViT uses original diagrams and reported study results. The controls
+  illustrate the network, subject-specific LoRA and the 18 areas. No model,
+  participant records or manuscript files are part of the release.
+* Visual Complexity runs locally in the browser. Its module and worker under
+  `static/js/` implement three measures adapted from the
+  [IJRM code](https://github.com/Gyys1992/IJRM_visual_complexity).
+  Retain the source license. Only this route loads JavaScript. Its policy
+  blocks network connections and form submissions. Use local test images
+  and a disconnected browser when checking the chooser and measurement maps.
+* The Knowledge Base replays saved searches. For each question in
+  `static/examples/retrieval.json`, keep the union of the top three results
+  in each list, with original ranks, DOI metadata and verified explanations.
+  Refresh any corresponding timings, journal counts and example queries.
+* Public Traces uses aggregate results of the public generated example in
+  `static/examples/public-traces.json`. Check the trajectories and example
+  profile names against the 12 linked searches at publictraces.net whenever
+  the example changes. The builder draws the curves from those counts.
 
-For a new search snapshot, keep the union of the top three records in each
-of the three lists for every question. Keep the original ranks from the
-complete search, verify the DOI metadata and review the displayed
-explanations. Rerun or remove any timings that no longer describe that
-snapshot. The academic snapshot approval process remains unchanged.
+The Python builder renders every state for the three non-photo demos. Native
+controls select a view without contacting a service. The original examples
+archive stays at its existing URL for compatibility. It packages `replay.py`,
+`retrieval.json` and the earlier fictional `reviews.csv` only.
 
 Before release, run `python -m pytest`, `python -m ruff check site_builder tests`,
-`python -m site_builder.build` and `python -m site_builder.validate`. The tests
-cover deep links, the 18 feature labels, saved rank fusion, window boundaries
-and execution of the unzipped examples with only the standard library.
+`python -m site_builder.build` and `python -m site_builder.validate`. The
+tests include anchor targets, source exclusions, graph and retrieval results
+and, when Node is available, pixel-level calculation checks. The academic
+snapshot approval process remains unchanged.

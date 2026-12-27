@@ -1,0 +1,80 @@
+{# The two rows of Figure 5, in order. Numbers are correlations, not individual predictions. #}
+{% set areas = [
+  ('V1–V3d L', '−.09', '−.13'), ('V1–V3d R', '−.09', '−.12'), ('V1–V3v L', '.00', '−.03'),
+  ('V1–V3v R', '.05', '−.01'), ('hV4', '.03', '−.07'), ('RSC', '.30', '.32'),
+  ('PPA', '.44', '.19'), ('OPA', '.40', '.10'), ('EBA', '.11', '.05'),
+  ('FBA2', '.06', '.01'), ('OFA', '−.15', '−.18'), ('FFA1', '−.01', '−.10'),
+  ('FFA2', '−.04', '.06'), ('OWFA', '−.15', '−.26'), ('VWFA1', '−.03', '−.16'),
+  ('mFS', '−.10', '.07'), ('FBA1 R', '.06', '−.08'), ('VWFA2 R', '.11', '−.01')
+] %}
+<section id="exploration" class="lab vision discovery" aria-labelledby="explore-heading">
+  <header>
+    <p class="category">01 / Brain-guided exploration</p>
+    <h2 id="explore-heading">Which photos made the shortlist?</h2>
+    <p>We asked 463 people to mark the hotels they would consider from a list of photos and prices. Across 90 cover photos, we compared how often people chose each one with the responses NeuroViT predicted for 18 visual areas.</p>
+  </header>
+  <fieldset class="options comparison">
+    <legend>Compare with hotel choices</legend>
+    <label><input type="radio" name="response" value="predicted" checked><span>NeuroViT predictions</span></label>
+    <label><input type="radio" name="response" value="measured"><span>Measured fMRI</span></label>
+  </fieldset>
+  <div class="comparison-output" aria-live="polite" aria-atomic="true">
+    {% for mode, label, selected in [('predicted', 'Predicted response', ['RSC','PPA','OPA']), ('measured', 'Measured response', ['RSC'])] %}
+    <div data-response="{{ mode }}">
+      <figure class="area-chart">
+        <figcaption>{{ label }} and hotel selection rate <span>Pearson’s <i>r</i></span></figcaption>
+        <ul>
+          {% for name, prediction, measurement in areas %}
+          <li{% if name in selected %} class="highlight"{% endif %}>{{ name }} <b>{{ prediction if mode == 'predicted' else measurement }}</b></li>
+          {% endfor %}
+        </ul>
+        <p class="fine">Highlighted areas meet <i>q</i> &lt; .05 after correcting for 18 comparisons.</p>
+      </figure>
+      <article>
+        {% if mode == 'predicted' %}
+        <h3>Three areas had something in common.</h3>
+        <p>Photos people chose more often evoked stronger predicted responses in <strong>RSC, PPA and OPA</strong>. All three help us make sense of the layout of a scene.</p>
+        <p>That gave us a place to look. First we checked the pattern by scanning 21 people as they viewed the same photos.</p>
+        <p class="fine">RSC <i>q</i> = .025 · PPA and OPA <i>q</i> &lt; .001</p>
+        {% else %}
+        <h3>We saw the clearest match in RSC.</h3>
+        <p>In a separate fMRI study, 21 participants viewed the same photos. The three largest positive correlations were again in RSC, PPA and OPA. Only RSC met the threshold after correction.</p>
+        <p>For the retrosplenial cortex (RSC), the correlation with hotel choices was .32 in the scanner and .30 in the model.</p>
+        <p class="fine">Measured RSC <i>p</i> = .002, <i>q</i> = .044 · PPA <i>p</i> = .069 · OPA <i>p</i> = .340</p>
+        {% endif %}
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="design finding" id="airbnb" aria-labelledby="airbnb-heading">
+  <p class="category">02 / Airbnb demand</p>
+  <h2 id="airbnb-heading">Did the same pattern show up in actual bookings?</h2>
+  <div class="notes">
+    <article>
+      <h3>Higher occupancy across 3,305 New York City listings</h3>
+      <p>We ran NeuroViT on each property’s photos and averaged the results by listing and month. Properties whose photos scored higher on the same three scene features had higher occupancy, even after accounting for price, property characteristics and other image features.</p>
+      <p>A one-standard-deviation increase in the RSC or PPA score corresponded to <strong>about 1.7 percentage points higher occupancy</strong> at the sample mean of 73%.</p>
+      <p>Hosts chose their photos. This comparison leaves open what would happen if a host changed the framing.</p>
+    </article>
+    <figure class="booking occupancy">
+      <figcaption>Airbnb occupancy <span>27,886 property-months</span></figcaption>
+      <p class="key-number">+1.7 <span>percentage points</span></p>
+      <p class="fine">Approximate difference per standard deviation in RSC or PPA, estimated separately.</p>
+      <table>
+        <caption>Change in log(1 + occupancy rate)</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Estimate (SE)</th><th scope="col"><i>p</i></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">RSC</th><td>.010 (.002)</td><td>&lt; .001</td></tr>
+          <tr><th scope="row">PPA</th><td>.010 (.002)</td><td>&lt; .001</td></tr>
+          <tr><th scope="row">OPA</th><td>.005 (.002)</td><td>= .002</td></tr>
+        </tbody>
+      </table>
+      <details class="lab-note">
+        <summary>How we estimated demand</summary>
+        <p>We estimated price and occupancy jointly using three-stage least squares, adding one standardized scene feature at a time. The three features are correlated, so the estimates should not be added together.</p>
+        <p>Using cover photos alone and accounting for room type, the associations remained for RSC and PPA. OPA’s association varied with the rooms shown.</p>
+      </details>
+    </figure>
+  </div>
+</section>

@@ -41,6 +41,7 @@ def test_build_emits_exact_routes_and_relative_navigation(tmp_path: Path) -> Non
         config.output_dir / "cv/index.html",
         config.output_dir / "engineering/index.html",
         config.output_dir / "engineering/neurovit/index.html",
+        config.output_dir / "engineering/visual-complexity/index.html",
         config.output_dir / "engineering/knowledge-base/index.html",
         config.output_dir / "engineering/public-traces/index.html",
         config.output_dir / "job-market/index.html",

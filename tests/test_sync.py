@@ -28,6 +28,7 @@ def make_config(tmp_path: Path) -> SiteConfig:
         canonical_url="https://www.gijsovergoor.com",
         routes=(
             "", "research", "cv", "engineering", "engineering/neurovit",
+            "engineering/visual-complexity",
             "engineering/knowledge-base", "engineering/public-traces", "job-market",
         ),
         vault_root=vault,
