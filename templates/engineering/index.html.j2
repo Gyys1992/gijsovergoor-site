@@ -20,16 +20,6 @@
     </a>
     <p class="stack">DINOv2 <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">LoRA</a> <span>·</span> fMRI <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#neuroad">NeuroAd &amp; BoldSignal</a></p>
   </article>
-  <article class="project complexity">
-    <a class="project-link" href="{{ url_for('engineering/visual-complexity') }}">
-      {% include 'engineering/complexity.svg.j2' %}
-      <p class="category">Computer vision &amp; consumer behavior</p>
-      <h2>Visual Complexity</h2>
-      <p>How much detail should a brand photo contain? I turned three measures from our Instagram research into a tool that compares your photos right in the browser.</p>
-      <span class="project-action">Compare photos <span aria-hidden="true">→</span></span>
-    </a>
-    <p class="stack">CIELAB <span>·</span> Luminance entropy <span>·</span> Canny edges</p>
-  </article>
   <article class="project search">
     <a class="project-link" href="{{ url_for('engineering/knowledge-base') }}">
       {% include 'engineering/ranks.svg.j2' %}
@@ -39,6 +29,16 @@
       <span class="project-action">Search by idea or journal <span aria-hidden="true">→</span></span>
     </a>
     <p class="stack">Python <span>·</span> SQLite FTS5 <span>·</span> MiniLM <span>·</span> <a href="{{ url_for('engineering/knowledge-base') }}#build-your-own">MCP</a></p>
+  </article>
+  <article class="project complexity">
+    <a class="project-link" href="{{ url_for('engineering/visual-complexity') }}">
+      {% include 'engineering/complexity.svg.j2' %}
+      <p class="category">Computer vision &amp; consumer behavior</p>
+      <h2>Visual Complexity</h2>
+      <p>How much detail should a brand photo contain? I turned three measures from our Instagram research into a tool that compares your photos right in the browser.</p>
+      <span class="project-action">Compare photos <span aria-hidden="true">→</span></span>
+    </a>
+    <p class="stack">CIELAB <span>·</span> Luminance entropy <span>·</span> Canny edges</p>
   </article>
   <article class="project graph">
     <a class="project-link" href="{{ url_for('engineering/public-traces') }}">

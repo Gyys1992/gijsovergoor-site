@@ -10,12 +10,12 @@
   {% if route != 'engineering' %}
   <nav class="study-links" aria-label="Other projects">
     <a href="{{ url_for('engineering') }}">All ML engineering projects</a>
-    {% if route == 'engineering/knowledge-base' %}
-    <a href="{{ url_for('engineering/public-traces') }}">Public Traces →</a>
-    {% elif route == 'engineering/neurovit' %}
+    {% if route == 'engineering/neurovit' %}
+    <a href="{{ url_for('engineering/knowledge-base') }}">Marketing Knowledge Base →</a>
+    {% elif route == 'engineering/knowledge-base' %}
     <a href="{{ url_for('engineering/visual-complexity') }}">Visual Complexity →</a>
     {% elif route == 'engineering/visual-complexity' %}
-    <a href="{{ url_for('engineering/knowledge-base') }}">Marketing Knowledge Base →</a>
+    <a href="{{ url_for('engineering/public-traces') }}">Public Traces →</a>
     {% else %}
     <a href="{{ url_for('engineering/neurovit') }}">NeuroViT →</a>
     {% endif %}
