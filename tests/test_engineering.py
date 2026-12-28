@@ -51,9 +51,13 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     founder = landing.select_one(".eng-intro .founder")
     assert founder.select_one('a[href="https://boldsignal.ai/"]').get_text() == "BoldSignal"
     assert "evaluate video ads using Neuroscience and AI" in founder.get_text()
-    assert "marketing research into working products" in founder.get_text()
+    closing = (
+        "These four projects show how I turned my academic marketing research "
+        "into working products."
+    )
+    assert founder.get_text().endswith(closing)
     description = landing.select_one('meta[name="description"]')["content"]
-    assert "working products" in description
+    assert description.endswith(closing)
     assert landing.select_one('meta[property="og:description"]')["content"] == description
     assert landing.select_one('#contact a[href^="mailto:"]')
     assert "Expert witness experience." in landing.select_one("#contact").get_text()
