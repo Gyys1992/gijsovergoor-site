@@ -17,6 +17,7 @@ main {
 .roles > span { display: inline-block; max-width: 100%; }
 .roles .cross { color: var(--brick); }
 .eng-intro .lede { margin: 0; max-width: 51rem; line-height: 1.48; }
+.route-engineering .lede { max-width: none; font-size: clamp(1.1rem, 1.82vw, 1.3125rem); text-wrap: balance; }
 .crumb { margin: 0 0 1rem; font-size: .9rem; }
 .crumb a, .plain-link, .study-links a, .lab-note a { font-weight: 650; text-decoration-thickness: 1px; }
 .crumb a { text-decoration: none; }
@@ -289,7 +290,10 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
 }
 
 /* Project introductions and background. */
-.eng-intro .founder, .section-intro, .work-together p { max-width: 82ch; color: #494239; margin: .95rem 0 0; }
+.eng-intro .founder, .section-intro, .work-together p { color: #494239; margin: .95rem 0 0; }
+.founder { text-wrap: pretty; }
+.founder span { display: inline-block; max-width: 100%; }
+.section-intro, .work-together p { max-width: 82ch; }
 .section-intro { margin: -.35rem 0 1.7rem; }
 .story-links, .experience { display: flex; flex-wrap: wrap; gap: .55rem 1.6rem; align-items: baseline; }
 .story-links { margin-top: 1.35rem; }

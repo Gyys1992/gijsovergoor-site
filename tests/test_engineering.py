@@ -48,7 +48,13 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     studies = landing.select(".project-link")
     assert len(studies) == 4
     assert not landing.select(".reproduce, .download")
-    assert landing.select_one('a[href="https://boldsignal.ai/"]')
+    founder = landing.select_one(".eng-intro .founder")
+    assert founder.select_one('a[href="https://boldsignal.ai/"]').get_text() == "BoldSignal"
+    assert "evaluate video ads using Neuroscience and AI" in founder.get_text()
+    assert "marketing research into working products" in founder.get_text()
+    description = landing.select_one('meta[name="description"]')["content"]
+    assert "working products" in description
+    assert landing.select_one('meta[property="og:description"]')["content"] == description
     assert landing.select_one('#contact a[href^="mailto:"]')
     assert "Expert witness experience." in landing.select_one("#contact").get_text()
     comparison = (
