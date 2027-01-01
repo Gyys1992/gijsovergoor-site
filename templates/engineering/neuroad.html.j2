@@ -1,0 +1,100 @@
+{% extends "engineering/base.html.j2" %}
+{% block study %}
+<header class="eng-intro">
+  <h1>NeuroAd</h1>
+  <p class="lede">A product appears, the narrator names it and the scene changes. The order of those events matters. Hang-Yee Chan and I built NeuroAd to model how people process the picture and soundtrack together as an ad unfolds.</p>
+  <nav class="story-links" aria-label="NeuroAd case study">
+    <a href="#timing">Try a change in timing</a>
+    <a href="#method">How the model works</a>
+    <a href="https://boldsignal.ai/showcase">Explore BoldSignal ↗</a>
+  </nav>
+</header>
+<section class="lab signal walkthrough" id="timing" aria-labelledby="timing-title">
+  <header>
+    <p class="category">From model output to an experiment</p>
+    <h2 id="timing-title">When should the viewer hear “chicken”?</h2>
+    <p>In a McDonald’s ad, a chicken patty lands on bacon. A later shot shows two burgers together. In our <a href="https://boldsignal.ai/showcase">public review</a>, the model’s estimate for the dorsal attention network is higher during the ingredient sequence. That gave us a specific question about the edit.</p>
+  </header>
+  <fieldset class="options comparison">
+    <legend class="hidden-label">Choose the voice-over timing</legend>
+    <label><input type="radio" name="timing" value="original" checked><span>Original timing</span></label>
+    <label><input type="radio" name="timing" value="earlier"><span>Name it earlier</span></label>
+  </fieldset>
+  <div class="walkthrough-body">
+    <figure class="frames">
+      <div class="burger-strip" aria-hidden="true">
+        <svg viewBox="0 0 480 136" focusable="false">
+          <defs>
+            <g id="base-bun" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M-48 -14H48Q51 6 29 6H-29Q-51 6 -48 -14Z" fill="#e5a15e"/>
+              <path d="M-51 -20Q-38 -26 -26 -20T-2 -20T22 -20T52 -20L47 -13Q34 -20 21 -13T-3 -13T-27 -13T-51 -13Z" fill="#c46954"/>
+            </g>
+            <g id="patty" stroke="currentColor" stroke-width="1.7">
+              <path d="M-49 0Q-53 -7 -41 -11Q-35 -18 -24 -14Q-5 -19 9 -14Q27 -19 37 -12Q52 -12 49 0Q31 6 13 2Q-7 9 -25 2Q-43 6 -49 0Z" fill="#e59644"/>
+              <path d="M-38 -6l6 -1M-20 -9l5 3M5 -5l5 -3M26 -6l6 2" fill="none"/>
+            </g>
+            <g id="top-bun" stroke="currentColor" stroke-width="1.7">
+              <path d="M-48 0Q-46 -26 0 -26T48 0Z" fill="#e5a15e"/>
+              <path d="M-25 -13l5 -2M-7 -19l4 2M14 -13l4 -3M29 -9l5 -1" fill="none"/>
+            </g>
+          </defs>
+          {% for x in [0,164,328] %}
+          <rect x="{{ x+1 }}" y="1" width="150" height="134" rx="3" stroke="currentColor" stroke-width="1.4" fill="#fff4dc"/>
+          <path d="M{{ x+2 }} 105h148v29h-148Z" fill="#ecc4a7"/>
+          {% endfor %}
+          <use href="#base-bun" x="76" y="102"/><use href="#base-bun" x="240" y="102"/>
+          <use href="#patty" x="76" y="39"/><use href="#patty" x="240" y="78"/>
+          <path d="M65 48v17M58 59l7 7 7 -7M87 48v17M80 59l7 7 7 -7" stroke="currentColor" fill="none" stroke-width="1.5"/>
+          {% for x in [369,439] %}
+          <g transform="translate({{ x }} 102) scale(.62)">
+            <use href="#base-bun"/>
+            {% if loop.first %}
+            <path d="M-48 -23V-41H48V-23Z" fill="#764437" stroke="currentColor" stroke-width="2"/>
+            {% else %}
+            <use href="#patty" y="-24"/>
+            {% endif %}
+            <use href="#top-bun" y="-42"/>
+          </g>
+          {% endfor %}
+        </svg>
+        <div class="shot-labels"><span>Patty appears</span><span>Patty lands</span><span>Two burgers</span></div>
+        <div class="cue"><span>“Chicken”</span></div>
+      </div>
+      <figcaption>Illustrated sequence. Only the timing of the voice-over changes.</figcaption>
+    </figure>
+    <div class="switch-case" aria-live="polite">
+      <article data-timing="original">
+        <h3>The word arrives as the patty lands</h3>
+        <p>People can notice the ingredient and still miss which burger is new. The model picks out a moment to examine. We need viewers to tell us what they took away.</p>
+      </article>
+      <article data-timing="earlier">
+        <h3>Say it when the patty appears</h3>
+        <p>I’d keep the pictures fixed and randomly show viewers one cut or the other. Then I’d ask which burger was new and what ingredient they remember. This is a proposed experiment.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="notes signal" id="method" aria-label="Model development and evaluation">
+  <article>
+    <p class="category">Model development</p>
+    <h2>Keeping time in the model</h2>
+    <p>Both cuts contain the same frames and words. A model that counts those ingredients would miss the edit. I wanted to preserve when the viewer sees the product in relation to when they hear its name.</p>
+    <p>We trained NeuroAd on videos paired with brain imaging data. For a new ad, the picture and soundtrack alone let us estimate how activity in each brain network changes over time.</p>
+  </article>
+  <article>
+    <p class="category">Validation</p>
+    <h2>What does a peak tell us?</h2>
+    <p>We compare our estimates with measured brain activity in separate studies and with independent audience data. Agreement varies by signal and study.</p>
+    <p>A peak can help us choose a moment to revisit. To find out whether moving the word “chicken” helps people remember the new burger, we need to test the two edits with viewers.</p>
+  </article>
+</section>
+<section class="design signal">
+  <p class="category">From research to product</p>
+  <h2>Reviewing a campaign at BoldSignal</h2>
+  <p class="case-copy">Hang-Yee and I co-founded BoldSignal so creative teams can replay a moment, compare it with ads of the same length in their industry and decide which alternative cut to test. The public demo shows the scenes behind the estimates.</p>
+  <nav class="story-links" aria-label="BoldSignal resources">
+    <a href="https://boldsignal.ai/showcase">Watch the public examples ↗</a>
+    <a href="https://boldsignal.ai/science">Study design and limitations ↗</a>
+  </nav>
+</section>
+{% endblock %}

@@ -198,16 +198,33 @@ def build_site(config: SiteConfig) -> BuildResult:
         ),
         "engineering": (
             "engineering/index.html.j2",
-            "Marketing Professor × Machine Learning Engineer — Gijs Overgoor",
-            "I study consumer behavior at SMU Cox and co-founded BoldSignal. "
-            "These four projects show how I turned my academic marketing research "
-            "into working products.",
+            "Applied Machine Learning & Multimodal AI — Gijs Overgoor",
+            "I build computer vision and multimodal models to understand human behavior. "
+            "Explore my work on video, neuroscience and evaluation at SMU Cox and BoldSignal.",
         ),
         "engineering/neurovit": (
             "engineering/neurovit.html.j2",
             "NeuroViT, participant-specific LoRA and hotel demand — Gijs Overgoor",
             "How I used LoRA to learn a shared visual response and how we discovered "
             "navigability in hotel photos. Explore booking intent and Airbnb demand.",
+        ),
+        "engineering/neuroad": (
+            "engineering/neuroad.html.j2",
+            "NeuroAd, modeling responses to video and sound — Gijs Overgoor",
+            "How we use the picture and soundtrack of an ad to model responses over time "
+            "and design a test of the edit at BoldSignal.",
+        ),
+        "engineering/adshot-adsum": (
+            "engineering/adshot-adsum.html.j2",
+            "AdShot and AdSum, learning from video editors — Gijs Overgoor",
+            "How we used professional edits to train an audiovisual model and test whether "
+            "multimodal models can choose shots that fit a brief.",
+        ),
+        "engineering/llm-evaluation": (
+            "engineering/llm-evaluation.html.j2",
+            "Evaluating multimodal models with noisy human labels — Gijs Overgoor",
+            "When two people disagree about an ad, how should we evaluate a model? "
+            "Explore my work on annotation, measurement error and human benchmarks.",
         ),
         "engineering/visual-complexity": (
             "engineering/complexity.html.j2",

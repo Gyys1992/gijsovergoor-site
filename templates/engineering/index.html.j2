@@ -1,71 +1,55 @@
 {% extends "engineering/base.html.j2" %}
+{% macro project(case, heading) %}
+  <article class="project {{ case.theme }}">
+    <a class="project-link" href="{{ url_for('engineering/' ~ case.slug) }}">
+      {% include 'engineering/' ~ case.art ~ '.svg.j2' %}
+      <p class="category">{{ case.field }}</p>
+      <{{ heading }}>{{ case.title }}</{{ heading }}>
+      <p>{{ case.story }}</p>
+      <span class="project-action">{{ case.action }} <span aria-hidden="true">→</span></span>
+    </a>
+    {% if case.slug == 'neurovit' %}
+    <p class="stack">DINOv2 <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">Participant-specific LoRA</a> <span>·</span> fMRI</p>
+    {% elif case.slug == 'neuroad' %}
+    <p class="stack">Audiovisual modeling <span>·</span> <a href="https://boldsignal.ai/showcase">BoldSignal demo ↗</a></p>
+    {% elif case.slug == 'adshot-adsum' %}
+    <p class="stack"><a href="https://arxiv.org/abs/2610.33377">NeurIPS 2026</a> <span>·</span> <a href="https://arxiv.org/abs/2510.26569">Multimedia Modeling 2026</a></p>
+    {% elif case.slug == 'llm-evaluation' %}
+    <p class="stack">Rater reliability <span>·</span> <a href="{{ url_for('research') }}#project-adnotator-video-understanding">Working paper</a></p>
+    {% endif %}
+  </article>
+{% endmacro %}
 {% block study %}
 <header class="eng-intro">
-  <h1 class="roles" aria-label="Marketing Professor and Machine Learning Engineer">
-    <span>Marketing Professor <span class="cross">×</span></span>
-    <span>Machine Learning Engineer</span>
-  </h1>
-  <p class="lede">For nearly a decade, I’ve built computer vision models to understand how images and video influence what people buy.</p>
-  <p class="founder">At SMU Cox, I study consumer behavior and advertising effectiveness. I co-founded <a href="https://boldsignal.ai/">BoldSignal</a> to help brands evaluate video ads using <span>Neuroscience and AI.</span> These four projects show how I turned my academic marketing research into working products.</p>
-  <a class="plain-link" href="#contact">Work with me ↓</a>
+  <h1>Applied Machine Learning <span>&amp;</span> Multimodal AI</h1>
+  <p class="lede"><strong>I develop machine learning models that learn from how people see, process and respond to the world around them.</strong></p>
+  <p class="approach">Over the past decade, I’ve developed computer vision and multimodal models to understand human behavior. I combine representation learning, behavioral data and neuroscience to teach models how people interpret images and video.</p>
+  <p class="approach">I build datasets, design model architectures and define training objectives. I train and fine-tune foundation models, then test their predictions in controlled experiments and against real-world behavior.</p>
+  <p class="founder">I’m an Assistant Professor of Marketing at <a href="https://www.smu.edu/cox">SMU Cox</a> and co-founder of <a href="https://boldsignal.ai/">BoldSignal</a>, where we help brands evaluate video ads.</p>
+  <nav class="story-links" aria-label="Explore my work">
+    <a href="#projects">View projects ↓</a>
+    <a href="{{ url_for('research') }}">Publications</a>
+    <a href="https://github.com/Gyys1992">GitHub ↗</a>
+    <a href="#contact">Contact</a>
+  </nav>
 </header>
-<div class="projects">
-  <article class="project vision">
-    <a class="project-link" href="{{ url_for('engineering/neurovit') }}">
-      {% include 'engineering/vision.svg.j2' %}
-      <p class="category">Computer vision &amp; neuroscience</p>
-      <h2>NeuroViT</h2>
-      <p>I used LoRA to separate the visual response people share from individual differences. That led us to a way of framing hotel photos that made people more willing to book.</p>
-      <span class="project-action">Explore the model and the discovery <span aria-hidden="true">→</span></span>
-    </a>
-    <p class="stack">DINOv2 <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">LoRA</a> <span>·</span> fMRI <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#neuroad">NeuroAd &amp; BoldSignal</a></p>
-  </article>
-  <article class="project search">
-    <a class="project-link" href="{{ url_for('engineering/knowledge-base') }}">
-      {% include 'engineering/ranks.svg.j2' %}
-      <p class="category">Information retrieval</p>
-      <h2>Knowledge Base</h2>
-      <p>I often remember the idea behind a paper but forget who wrote it. I built an MCP server that lets my AI assistant search my library and show me the passage I need.</p>
-      <span class="project-action">Search by idea or journal <span aria-hidden="true">→</span></span>
-    </a>
-    <p class="stack">Python <span>·</span> SQLite FTS5 <span>·</span> MiniLM <span>·</span> <a href="{{ url_for('engineering/knowledge-base') }}#build-your-own">MCP</a></p>
-  </article>
-  <article class="project complexity">
-    <a class="project-link" href="{{ url_for('engineering/visual-complexity') }}">
-      {% include 'engineering/complexity.svg.j2' %}
-      <p class="category">Computer vision &amp; consumer behavior</p>
-      <h2>Visual Complexity</h2>
-      <p>How much detail should a brand photo contain? I turned three measures from our Instagram research into a tool that compares your photos right in the browser.</p>
-      <span class="project-action">Compare photos <span aria-hidden="true">→</span></span>
-    </a>
-    <p class="stack">CIELAB <span>·</span> Luminance entropy <span>·</span> Canny edges</p>
-  </article>
-  <article class="project graph">
-    <a class="project-link" href="{{ url_for('engineering/public-traces') }}">
-      {% include 'engineering/network.svg.j2' %}
-      <p class="category">Graph search &amp; platform integrity</p>
-      <h2>Public Traces</h2>
-      <p>Why do the same people keep showing up in bursts of five-star reviews on unrelated products? I developed a search algorithm and built it into a browser extension.</p>
-      <span class="project-action">Follow the two traces <span aria-hidden="true">→</span></span>
-    </a>
-    <p class="stack">Python <span>·</span> pandas <span>·</span> Django <span>·</span> Browser extension</p>
-  </article>
+<div class="projects" id="projects">
+  {% for case in models %}{{ project(case, 'h2') }}{% endfor %}
 </div>
+<section class="design systems" aria-labelledby="tools-heading">
+  <h2 id="tools-heading">Tools I’ve built from my research</h2>
+  <div class="projects">
+    {% for case in tools %}{{ project(case, 'h3') }}{% endfor %}
+  </div>
+</section>
 <section class="design career" aria-labelledby="career-heading">
-  <h2 id="career-heading">Building models for marketing since 2017</h2>
-  <ol>
-    <li><time datetime="2017">2017</time><p>My coauthors and I built a model to <a href="https://www.dare.uva.nl/id/e732160c-34f3-4766-bb87-e8642d40d44d">predict brand popularity</a> using 150,000 Instagram posts from 430 brands.</p></li>
-    <li><time datetime="2021">2021</time><p>I earned my PhD at the University of Amsterdam with a dissertation on <a href="https://www.dare.uva.nl/id/94ae8d3d-859e-4743-9324-1f98f9966371"><cite>Visual Analytics and Artificial Intelligence for Marketing</cite></a>.</p></li>
-    <li><time datetime="2022">2022</time><p>We built <a href="https://doi.org/10.1016/j.ijresmar.2021.12.005">six measures of visual complexity</a>, from the edges in a photo to the arrangement of objects, and studied which images people liked.</p></li>
-    <li><time datetime="2025">2025</time><p>We developed an early version of <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">NeuroViT</a> to estimate how the visual cortex responds to new images. I designed the output layer to account for differences between people during training.</p></li>
-    <li><strong>Today</strong><p>As a co-founder of <a href="https://boldsignal.ai/science">BoldSignal</a>, I’m bringing our advertising research into a product that helps teams compare video ads across their portfolios.</p></li>
-  </ol>
-  <a class="plain-link" href="{{ url_for('research') }}">See my publications and current research →</a>
+  <h2 id="career-heading">From computer vision to multimodal learning</h2>
+  <p>I started building computer vision models for marketing in 2017, when my coauthors and I used the <a href="https://www.dare.uva.nl/id/e732160c-34f3-4766-bb87-e8642d40d44d">content and timing of Instagram posts</a> to predict brand popularity. I went on to earn my PhD at the University of Amsterdam with a dissertation on <a href="https://www.dare.uva.nl/id/94ae8d3d-859e-4743-9324-1f98f9966371"><cite>Visual Analytics and Artificial Intelligence for Marketing</cite></a>.</p>
+  <p>A model can help a brand choose between two photos. The photographer has a different question. <em>What should I change before I take the next one?</em> My training in econometrics helps me decide what I can learn from past behavior and when I need to run an experiment.</p>
 </section>
 <section class="design work-together" id="contact">
-  <h2>Work with me</h2>
-  <p>Reach out about a project, consulting or fractional ML engineering. Tell me what decision you’re trying to make, what you know about your customers and what data you have.</p>
-  <div class="credentials"><p>Consulting experience.</p><p>Expert witness experience.</p></div>
+  <h2>Research and collaboration</h2>
+  <p>I work with researchers and product teams on computer vision, multimodal learning and model evaluation. I’ve also served as a consultant and expert witness. If you’re working on a related problem, I’d be glad to hear from you.</p>
   <a class="plain-link" href="mailto:gijsovergoor@gmail.com">gijsovergoor@gmail.com ↗</a>
 </section>
 {% endblock %}

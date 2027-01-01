@@ -1,0 +1,74 @@
+{% extends "engineering/base.html.j2" %}
+{% from 'engineering/coffee.svg.j2' import shot %}
+{% block study %}
+<header class="eng-intro">
+  <h1>AdShot &amp; AdSum</h1>
+  <p class="lede">When an editor cuts a TV ad in half, the shorter version is a record of decisions. My coauthors and I used those decisions to train an audiovisual model and to test how multimodal language models handle an editing brief.</p>
+  <nav class="story-links" aria-label="Video case study">
+    <a href="#cuts">Compare the cuts</a>
+    <a href="#adsum">Training AdSum</a>
+    <a href="#adshot">The AdShot benchmark</a>
+  </nav>
+</header>
+<section class="lab editing walkthrough" id="cuts" aria-labelledby="cuts-heading">
+  <header>
+    <p class="category">Evaluation design</p>
+    <h2 id="cuts-heading">Can a model keep the right shots and fit the slot?</h2>
+    <p>Imagine a coffee ad where the editor has room for three shots of equal length. The brief is to show the beans, the pour and the brand. Try a different cut and see what each measure misses.</p>
+  </header>
+  <fieldset class="options comparison">
+    <legend class="hidden-label">Choose a cut of the coffee ad</legend>
+    {% for key, label in [('complete','Keep every shot'), ('alternate','Fit the slot'), ('reference','Editor’s cut')] %}
+    <label><input type="radio" name="cut" value="{{ key }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="walkthrough-body">
+    <figure class="frames">
+      {% set scenes = [('morning','Sunrise'),('beans','Beans'),('pour','Pour'),('cup','Cup'),('brand','Brand')] %}
+      <div class="coffee-strip" aria-hidden="true">
+        {% for key, label in scenes %}
+        <div class="take {{ key }}">
+          <svg viewBox="-1 -1 98 74" focusable="false">{{ shot(key) }}</svg>
+          <span>{{ label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="slot" aria-hidden="true">
+        <div class="duration-guide">Time slot</div>
+        <div class="duration-line"></div>
+      </div>
+      <figcaption>Illustrative storyboard. The colored shots make the cut. Each block takes the same amount of time.</figcaption>
+    </figure>
+    <div class="switch-case" aria-live="polite">
+      <article data-cut="complete">
+        <h3>Every key shot, too much footage</h3>
+        <p>All five shots stay in. The cut includes everything the editor chose, so recall is perfect. The extra sunrise and cup shots put the cut over time.</p>
+      </article>
+      <article data-cut="alternate">
+        <h3>Right length, different story</h3>
+        <p>Sunrise, cup and brand fit the slot. The viewer sees a morning routine, but the editor wanted to show how the coffee was made. Duration alone misses that difference.</p>
+      </article>
+      <article data-cut="reference">
+        <h3>The reference edit</h3>
+        <p>Beans, pour and brand match the editor’s choices and fit the slot. This measures agreement with one professional edit. Another editor might make a different cut that also works.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="notes editing" aria-label="Research and code">
+  <article id="adsum">
+    <p class="category">AdSum · Multimedia Modeling 2026</p>
+    <h2>Turn finished edits into training data</h2>
+    <p>We paired long and short versions of the same ad, found shot boundaries and matched the footage across versions. That gave us a training label for each frame in the longer ad. Did the editor keep it?</p>
+    <p>Our model combines video features from a Swin Transformer with synchronized audio features from Wav2Vec2-BERT to rank frames. Training each stream separately showed how much of the editor’s decision we could recover from the soundtrack alone.</p>
+    <nav class="story-links" aria-label="AdSum resources"><a href="https://arxiv.org/abs/2510.26569">AdSum paper ↗</a><a href="https://github.com/ostadabbas/AdSum204">Code and data ↗</a></nav>
+  </article>
+  <article id="adshot">
+    <p class="category">AdShot · NeurIPS 2026</p>
+    <h2>Test what an editor could actually use</h2>
+    <p>We gave multimodal models the source shots and asked them to choose footage for a shorter ad. We measured agreement with professional editors, the time by which the selections missed the slot and the kinds of content the models left out.</p>
+    <p>Some models recovered most of the editor’s picks by selecting too much footage. Across models, action shots appeared less often than in professional cuts. We needed to measure both the length of the cut and what the viewer would see.</p>
+    <nav class="story-links" aria-label="AdShot resources"><a href="https://arxiv.org/abs/2610.33377">AdShot paper ↗</a><a href="https://github.com/ostadabbas/AdShot">Benchmark and code ↗</a></nav>
+  </article>
+</section>
+{% endblock %}

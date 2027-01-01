@@ -40,37 +40,47 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert nav[-1]["href"] == "engineering/"
     assert not page("").select(".project-link")
     landing = page("engineering")
-    headline = "Marketing Professor × Machine Learning Engineer"
+    headline = "Applied Machine Learning & Multimodal AI"
     assert landing.h1.get_text(" ", strip=True) == headline
-    assert landing.h1["aria-label"] == headline.replace("×", "and")
     assert landing.title.string == f"{headline} — Gijs Overgoor"
     assert landing.select_one('meta[property="og:title"]')["content"] == landing.title.string
     studies = landing.select(".project-link")
-    assert len(studies) == 4
-    assert not landing.select(".reproduce, .download")
-    founder = landing.select_one(".eng-intro .founder")
-    assert founder.select_one('a[href="https://boldsignal.ai/"]').get_text() == "BoldSignal"
-    assert "evaluate video ads using Neuroscience and AI" in founder.get_text()
-    closing = (
-        "These four projects show how I turned my academic marketing research "
-        "into working products."
+    cases = (
+        "neurovit", "neuroad", "adshot-adsum", "llm-evaluation",
+        "public-traces", "knowledge-base", "visual-complexity",
     )
-    assert founder.get_text().endswith(closing)
+    assert [a["href"] for a in studies] == [f"../engineering/{slug}/" for slug in cases]
+    assert len(landing.select("#projects .project-link")) == 4
+    assert len(landing.select(".systems .project-link")) == 3
+    assert not landing.select(".reproduce, .download, [download], [href$='.pdf']")
+    intro = landing.select_one(".eng-intro")
+    assert "how people see, process and respond" in intro.select_one(".lede").get_text()
+    assert "representation learning" in intro.get_text()
+    assert "training objectives" in intro.get_text()
+    assert "SMU Cox" in intro.get_text()
+    assert intro.select_one('a[href="https://boldsignal.ai/"]').get_text() == "BoldSignal"
+    assert intro.select_one('a[href="https://github.com/Gyys1992"]')
+    assert intro.select_one('a[href="#projects"]')
     description = landing.select_one('meta[name="description"]')["content"]
-    assert description.endswith(closing)
+    assert "human behavior" in description and "BoldSignal" in description
     assert landing.select_one('meta[property="og:description"]')["content"] == description
     assert landing.select_one('#contact a[href^="mailto:"]')
-    assert "Expert witness experience." in landing.select_one("#contact").get_text()
+    assert "expert witness" in landing.select_one("#contact").get_text().lower()
+    assert "NeurIPS" in landing.select_one("#projects").get_text()
+    assert "experiment" in intro.get_text().lower()
     comparison = (
         '[data-work-id="pub-overgoor-2022-simplicity"] '
         'a[href="../engineering/visual-complexity/"]'
     )
     assert page("research").select_one(comparison)
     assert not page("cv").select_one(comparison)
-    for slug in ("neurovit", "visual-complexity", "knowledge-base", "public-traces"):
+    for index, slug in enumerate(cases):
         route = f"engineering/{slug}"
         study = page(route)
-        assert any(a["href"] == f"../{route}/" for a in studies)
+        next_case = cases[(index + 1) % len(cases)]
+        assert [a["href"] for a in study.select(".study-links a")] == [
+            "../../engineering/", f"../../engineering/{next_case}/",
+        ]
         assert study.select_one("a.site-name")["href"] == "../../"
         assert study.select_one('nav a[aria-current="location"]')["href"] == "../../engineering/"
         assert study.select_one('link[rel="canonical"]')["href"] == f"https://gijsovergoor.com/{route}/"
@@ -82,6 +92,54 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
             ["../../static/js/photo-lab.mjs"] if slug == "visual-complexity" else []
         )
         assert "job search" not in study.main.get_text().lower()
+
+
+@pytest.mark.parametrize(("slug", "control", "modes"), [
+    ("neuroad", "timing", ["original", "earlier"]),
+    ("adshot-adsum", "cut", ["complete", "alternate", "reference"]),
+    ("llm-evaluation", "rater", ["first", "second"]),
+])
+def test_interactive_examples(
+    output: Path, slug: str, control: str, modes: list[str]
+) -> None:
+    study = BeautifulSoup(
+        (output / "engineering" / slug / "index.html").read_bytes(), "html.parser"
+    )
+    demo = study.select_one(".walkthrough")
+    assert demo.find(id=demo["aria-labelledby"]) is not None
+    radios = demo.select(f'fieldset label input[type=radio][name="{control}"]')
+    assert [radio["value"] for radio in radios] == modes
+    assert [radio["value"] for radio in radios if radio.has_attr("checked")] == modes[:1]
+    assert demo.select_one("fieldset legend").get_text(strip=True)
+    assert demo.select_one("figure figcaption").get_text(strip=True)
+    assert [a[f"data-{control}"] for a in demo.select(".switch-case article")] == modes
+    assert not study.select("script[src], video, audio, embed, object, iframe")
+
+
+def test_project_sources_and_scope(output: Path) -> None:
+    def read(slug: str) -> BeautifulSoup:
+        path = output / "engineering" / slug / "index.html"
+        return BeautifulSoup(path.read_bytes(), "html.parser")
+
+    neuroad = read("neuroad")
+    assert "proposed experiment" in neuroad.select_one("#timing").get_text()
+    assert neuroad.select_one('a[href="https://boldsignal.ai/science"]')
+    assert neuroad.select_one('a[href="https://boldsignal.ai/showcase"]')
+    video = read("adshot-adsum")
+    assert video.select_one('#adshot a[href="https://arxiv.org/abs/2610.33377"]')
+    assert video.select_one('#adsum a[href="https://arxiv.org/abs/2510.26569"]')
+    assert "Illustrative" in video.figcaption.get_text()
+    labels = read("llm-evaluation")
+    assert "Fictional" in labels.figcaption.get_text()
+    assert labels.select_one('a[href*="abstract_id=5494548"]')
+    assert "independent" in labels.select_one("#diagnosis").get_text()
+    assert read("neurovit").select_one('#neuroad a[href="../../engineering/neuroad/"]')
+    for path in (output / "engineering").rglob("*.html"):
+        content = path.read_text(encoding="utf-8").lower()
+        assert all(term not in content for term in (
+            "open to work", "job search", "résumé", "exploring industry roles",
+            "exploring opportunities",
+        ))
 
 
 def test_project_anchors_exist(output: Path) -> None:
@@ -114,7 +172,8 @@ def test_neurovit_diagram_and_research_boundary(output: Path) -> None:
     assert "BrainLoRA" in study.select_one(".method-context").get_text()
     order = ["subject-adaptation", "exploration", "navigability", "airbnb", "neuroad"]
     assert [section["id"] for section in study.select("main > section[id]")] == order
-    assert [a["href"] for a in study.select(".story-links a")] == [f"#{i}" for i in order]
+    links = study.select(".eng-intro .story-links a")
+    assert [a["href"] for a in links] == [f"#{i}" for i in order]
     assert "LoRA" in study.select_one("main > section h2").get_text()
     assert study.select_one('[data-stage="lora"] #lora-heading')
     assert study.select_one("#navigability #booking-label")

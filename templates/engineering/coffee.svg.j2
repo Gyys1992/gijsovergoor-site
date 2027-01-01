@@ -1,0 +1,35 @@
+{# Original drawings for the illustrative coffee spot, each in a 96 by 72 frame. #}
+{% macro shot(key) %}
+<g stroke="currentColor" fill="#fff7e7" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+  <rect width="96" height="72" rx="2"/>
+  {% if key == 'morning' %}
+  <circle cx="64" cy="25" r="12" fill="#ecaa64"/>
+  <path d="M1 51L21 34 48 49 81 28 95 39V71H1Z" fill="#a4c5c0"/>
+  <path d="M1 53Q41 36 95 56V71H1Z" fill="#6a9b98"/>
+  <path d="M31 1V71M1 22H95" stroke-width="2.8"/>
+  {% elif key == 'beans' %}
+  {% for x,y,r in [(24,24,-32),(54,20,52),(74,46,-13),(36,51,40)] %}
+  <g transform="translate({{ x }} {{ y }}) rotate({{ r }})">
+    <ellipse rx="10" ry="14" fill="#cd875d"/>
+    <path d="M0 -13C8 -3 -9 4 0 13"/>
+  </g>
+  {% endfor %}
+  {% elif key == 'pour' %}
+  <path d="M30 38H68L61 63H37ZM67 41Q86 39 75 51Q73 54 65 54M29 64H70" fill="#bad3c6"/>
+  <path d="M11 10L19 4H40L52 18 42 21 31 15 20 28Z" fill="#74a3a0"/>
+  <path d="M50 20Q53 24 52 36" stroke="#b06a3f" stroke-width="4"/>
+  <path d="M36 43H60" opacity=".55"/>
+  {% elif key == 'cup' %}
+  <ellipse cx="45" cy="57" rx="34" ry="6" fill="#bad3c6"/>
+  <path d="M22 30Q23 57 38 57H53Q65 54 67 30Z" fill="#edac69"/>
+  <path d="M66 32C89 24 81 48 62 48M37 23C47 18 31 12 40 6M50 23C60 17 46 14 54 9" fill="none"/>
+  <ellipse cx="44.5" cy="30" rx="22.5" ry="4" fill="#995238"/>
+  {% else %}
+  <path d="M29 11H67L65 22 71 63H25L31 22Z" fill="#84afaa"/>
+  <path d="M30 16H66M31 22H65M29 56H67" fill="none"/>
+  <circle cx="48" cy="39" r="12" fill="#fff6df"/>
+  <path d="M41 39Q50 27 55 37T46 46Q38 45 41 39Z" fill="#edac69"/>
+  <path d="M42 44Q47 43 54 35" fill="none"/>
+  {% endif %}
+</g>
+{% endmacro %}

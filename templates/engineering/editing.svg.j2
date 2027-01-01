@@ -1,0 +1,22 @@
+{% from 'engineering/coffee.svg.j2' import shot %}
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="editing-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".25"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#editing-grid)"/>
+  {% for key in ['morning','beans','pour','cup','brand'] %}
+  <g transform="translate({{ 29 + loop.index0*94 }} 23) scale(.89)" opacity="{{ '.48' if key in ['morning','cup'] else '1' }}">{{ shot(key) }}</g>
+  {% endfor %}
+  <g fill="none" stroke="currentColor" stroke-width="1.8">
+    {% for x,y in [(166,156),(260,260),(448,364)] %}
+    <path d="M{{ x }} 91C{{ x }} 107 {{ y }} 102 {{ y }} 119" stroke-dasharray="3 3"/>
+    <path d="M{{ y-5 }} 113l5 6 5 -6"/>
+    {% endfor %}
+    <path d="M30 96H112M311 96H394" stroke-width="3" opacity=".45"/>
+  </g>
+  {% for key in ['beans','pour','brand'] %}
+  <g transform="translate({{ 113 + loop.index0*104 }} 126) scale(.9)">{{ shot(key) }}</g>
+  {% endfor %}
+</svg>

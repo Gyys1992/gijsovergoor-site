@@ -1,4 +1,5 @@
 {% extends "base.html.j2" %}
+{% from 'engineering/catalog.html.j2' import models, tools %}
 {% block page_styles %}
   <link rel="stylesheet" href="{{ static_url('css/engineering.css') }}">
 {% endblock %}
@@ -10,15 +11,13 @@
   {% if route != 'engineering' %}
   <nav class="study-links" aria-label="Other projects">
     <a href="{{ url_for('engineering') }}">All ML engineering projects</a>
-    {% if route == 'engineering/neurovit' %}
-    <a href="{{ url_for('engineering/knowledge-base') }}">Marketing Knowledge Base →</a>
-    {% elif route == 'engineering/knowledge-base' %}
-    <a href="{{ url_for('engineering/visual-complexity') }}">Visual Complexity →</a>
-    {% elif route == 'engineering/visual-complexity' %}
-    <a href="{{ url_for('engineering/public-traces') }}">Public Traces →</a>
-    {% else %}
-    <a href="{{ url_for('engineering/neurovit') }}">NeuroViT →</a>
-    {% endif %}
+    {% set cases = models + tools %}
+    {% for case in cases %}
+      {% if route == 'engineering/' ~ case.slug %}
+        {% set following = loop.nextitem|default(cases[0]) %}
+        <a href="{{ url_for('engineering/' ~ following.slug) }}">{{ following.title }} →</a>
+      {% endif %}
+    {% endfor %}
   </nav>
   {% endif %}
 {% endblock %}

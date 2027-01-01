@@ -28,6 +28,7 @@ def test_validation_passes_for_complete_generated_site(tmp_path: Path) -> None:
     assert set(report.routes) == {
         "", "research", "cv", "job-market",
         "engineering", "engineering/neurovit", "engineering/knowledge-base",
+        "engineering/neuroad", "engineering/adshot-adsum", "engineering/llm-evaluation",
         "engineering/public-traces", "engineering/visual-complexity",
     }
 

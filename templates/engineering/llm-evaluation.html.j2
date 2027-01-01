@@ -1,0 +1,63 @@
+{% extends "engineering/base.html.j2" %}
+{% from 'engineering/coffee.svg.j2' import shot %}
+{% block study %}
+<header class="eng-intro">
+  <h1>Evaluating multimodal LLMs</h1>
+  <p class="lede">When a model and a person disagree, which one made the mistake? I led a study of how noisy human labels affect the way we evaluate multimodal language models and interpret their predictions.</p>
+  <nav class="story-links" aria-label="Human evaluation case study">
+    <a href="#raters">Switch raters</a>
+    <a href="#diagnosis">From labels to estimates</a>
+    <a href="{{ url_for('research') }}#project-adnotator-video-understanding">Paper and sources</a>
+  </nav>
+</header>
+<section class="lab labels walkthrough" id="raters" aria-labelledby="raters-title">
+  <header>
+    <p class="category">Human evaluation</p>
+    <h2 id="raters-title">Does this ad tell a story?</h2>
+    <p>The sun rises. Someone pours coffee. A steaming cup sits on the table. In this example, the model labels the ad as narrative. Keep its answer fixed and change whose judgment you use to score it.</p>
+  </header>
+  <fieldset class="options comparison">
+    <legend class="hidden-label">Select a reference label</legend>
+    <label><input type="radio" name="rater" value="first" checked><span>First rater</span></label>
+    <label><input type="radio" name="rater" value="second"><span>Second rater</span></label>
+  </fieldset>
+  <div class="walkthrough-body">
+    <figure class="frames">
+      <div class="coffee-strip vignette" aria-hidden="true">
+        {% for key in ['morning','pour','cup'] %}
+        <svg viewBox="-1 -1 98 74" focusable="false">{{ shot(key) }}</svg>
+        {% endfor %}
+      </div>
+      <div class="judgments">
+        <div><span>Model</span><strong>Yes</strong></div>
+        <div class="human-judgment"><span>Reference</span><strong data-rater="first">Yes</strong><strong data-rater="second">No</strong></div>
+      </div>
+      <figcaption>Fictional ad and labels to illustrate the evaluation problem.</figcaption>
+    </figure>
+    <div class="switch-case" aria-live="polite">
+      <article data-rater="first">
+        <h3>The model agrees</h3>
+        <p>The first rater sees a morning routine unfold. That’s enough of a story for them. Against this label, the model gets credit.</p>
+      </article>
+      <article data-rater="second">
+        <h3>The same prediction now counts as an error</h3>
+        <p>The second rater sees a product demonstration. They expect a story to have a character with a goal. Switching the reference changes the score without changing the model or the ad.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="notes labels" id="diagnosis" aria-label="Measurement and evaluation">
+  <article>
+    <p class="category">Benchmark design</p>
+    <h2>Measure the uncertainty in the labels</h2>
+    <p>My coauthors and I assembled human annotations for thousands of TV ads. We studied which features people could label consistently and compared their judgments with model predictions. Independent ratings of the same ad let us estimate how reliable the human benchmark is for each feature.</p>
+  </article>
+  <article>
+    <p class="category">Econometrics</p>
+    <h2>Follow the error into the decision</h2>
+    <p>Suppose we want to know how storytelling relates to audience ratings. Random errors in human labels can make that relationship look weaker. Adjusting a model’s estimates to match that benchmark can move them further from the relationship we want to measure.</p>
+    <p>We developed a way to use a second independent rating as an instrument. Its validity depends on the raters making independent errors and on the second rating relating to the outcome only through the feature of interest.</p>
+  </article>
+</section>
+<p class="fine source-note">Joint work with Samsun Knight and Yakov Bart. <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5494548">Read the working paper on LLM annotation and noisy human benchmarks ↗</a></p>
+{% endblock %}

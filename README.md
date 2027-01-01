@@ -39,12 +39,20 @@ updating the expected inventory in `tests/test_content_contract.py`.
 ## Engineering pages
 
 [ML Engineering](https://gijsovergoor.com/engineering/) connects the research
-record with four case studies in `templates/engineering/`. Use stable work IDs
+record with four model studies and three applied tools. The catalog in
+`templates/engineering/catalog.html.j2` controls their display order and the
+next-project links. Use stable work IDs
 for related links on Research. Keep project inquiries on the engineering track.
 
 * NeuroViT uses original diagrams and reported study results. The controls
   illustrate the network, subject-specific LoRA and the 18 areas. No model,
   participant records or manuscript files are part of the release.
+* NeuroAd links the public BoldSignal review to an illustrated voice-over
+  change. Only one timing is observed. The other is a proposed experiment.
+* AdShot and AdSum show how to train and evaluate video models with paired
+  edits. The schematic coffee spot illustrates the difference between shot
+  coverage and duration. The LLM evaluation page reuses the drawings for a
+  fictional example of rater disagreement. Retain labels and source links.
 * Visual Complexity runs locally in the browser. Its module and worker under
   `static/js/` implement three measures adapted from the
   [IJRM code](https://github.com/Gyys1992/IJRM_visual_complexity).
@@ -60,7 +68,7 @@ for related links on Research. Keep project inquiries on the engineering track.
   profile names against the 12 linked searches at publictraces.net whenever
   the example changes. The builder draws the curves from those counts.
 
-The Python builder renders every state for the three non-photo demos. Native
+The Python builder renders every state for the non-photo demos. Native
 controls select a view without contacting a service. The original examples
 archive stays at its existing URL for compatibility. It packages `replay.py`,
 `retrieval.json` and the earlier fictional `reviews.csv` only.

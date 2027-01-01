@@ -1,0 +1,29 @@
+{% from 'engineering/coffee.svg.j2' import shot %}
+<svg class="plate" viewBox="0 0 520 212" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="labels-grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".26"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H520V212H0Z" fill="url(#labels-grid)"/>
+  <g stroke="currentColor" fill="#fcf6ea" stroke-width="1.75">
+    <path d="M156 106H205C240 106 216 43 258 43M205 106H258M205 106C240 106 216 169 258 169" fill="none"/>
+    <g transform="translate(31 59) scale(1.3)">{{ shot('cup') }}</g>
+    {% for y in [43,106,169] %}
+    <g transform="translate(282 {{ y }})">
+      <path d="M22 0H76" fill="none" stroke-dasharray="4 4"/>
+      {% if loop.last %}
+      <rect x="-21" y="-21" width="42" height="42" rx="6" fill="#f9e3c9"/>
+      <path d="M-13 -10H0L11 10H-13L11 -10 0 10Z" fill="none"/>
+      {% else %}
+      <circle r="22"/>
+      <circle cy="-5" r="6.3" fill="{{ '#beb4cd' if loop.first else '#edaa70' }}"/>
+      <path d="M-12 12Q-9 -5 0 1Q10 -5 12 12Z" fill="{{ '#beb4cd' if loop.first else '#edaa70' }}"/>
+      {% endif %}
+      <path d="M73 0L91 -16H193V16H91Z" fill="{{ '#ecc6a0' if loop.index==2 else '#fff7eb' }}"/>
+      <circle cx="92" r="3" fill="currentColor"/>
+      <path d="M110 -4H{{ 156 if loop.index==2 else 177 }}M110 5H{{ 174 if loop.index==2 else 151 }}" stroke-width="3" opacity=".75"/>
+    </g>
+    {% endfor %}
+  </g>
+</svg>
