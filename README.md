@@ -39,7 +39,10 @@ updating the expected inventory in `tests/test_content_contract.py`.
 ## Engineering pages
 
 [ML Engineering](https://gijsovergoor.com/engineering/) connects the research
-record with four featured projects and three further studies. The catalog in
+record with three features and three further studies. NeuroViT and NeuroAd
+share one feature with separate examples. Distinguish the published NeuroViT
+paper from the NeuroAd paper in preparation and the BoldSignal product.
+The catalog in
 `templates/engineering/catalog.html.j2` controls their display order and the
 next-project links. Use stable work IDs
 for related links on Research. Keep project inquiries on the engineering track.

@@ -6,6 +6,7 @@ import re
 import shutil
 from collections.abc import Iterable
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -178,6 +179,9 @@ def build_site(config: SiteConfig) -> BuildResult:
         dirs_exist_ok=True,
     )
     environment = _environment(config)
+    engineering_css = config.output_dir / "static/css/engineering.css"
+    css_version = sha256(engineering_css.read_bytes()).hexdigest()[:12]
+    environment.globals["engineering_css_version"] = css_version
     examples = _examples(config.output_dir / "static/examples")
     page_specs = {
         "": (
@@ -199,8 +203,8 @@ def build_site(config: SiteConfig) -> BuildResult:
         "engineering": (
             "engineering/index.html.j2",
             "Applied Machine Learning & Multimodal AI — Gijs Overgoor",
-            "I build computer vision and multimodal models to understand human behavior. "
-            "Explore my work on video, neuroscience and evaluation at SMU Cox and BoldSignal.",
+            "I build models of human behavior. Explore NeuroViT, NeuroAd and BoldSignal, "
+            "the graph search behind Public Traces and my MCP server for research.",
         ),
         "engineering/neurovit": (
             "engineering/neurovit.html.j2",

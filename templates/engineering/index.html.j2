@@ -1,18 +1,14 @@
 {% extends "engineering/base.html.j2" %}
 {% macro project(case, heading) %}
   <article class="project {{ case.theme }}">
-    <a class="project-link" href="{{ url_for('engineering/' ~ case.slug) }}">
+    <a class="project-link case-link" href="{{ url_for('engineering/' ~ case.slug) }}">
       {% include 'engineering/' ~ case.art ~ '.svg.j2' %}
       <p class="category">{{ case.field }}</p>
       <{{ heading }}>{{ case.title }}</{{ heading }}>
       <p>{{ case.story }}</p>
       <span class="project-action">{{ case.action }} <span aria-hidden="true">→</span></span>
     </a>
-    {% if case.slug == 'neurovit' %}
-    <p class="stack">DINOv2 <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">Participant-specific LoRA</a> <span>·</span> fMRI</p>
-    {% elif case.slug == 'neuroad' %}
-    <p class="stack">Audiovisual modeling <span>·</span> <a href="https://boldsignal.ai/showcase">BoldSignal demo ↗</a></p>
-    {% elif case.slug == 'public-traces' %}
+    {% if case.slug == 'public-traces' %}
     <p class="stack"><a href="{{ url_for('engineering/public-traces') }}#algorithm">Search algorithm</a> <span>·</span> Python <span>·</span> <a href="https://publictraces.net/">Public Traces ↗</a></p>
     {% elif case.slug == 'knowledge-base' %}
     <p class="stack">SQLite FTS5 <span>·</span> MiniLM <span>·</span> <a href="{{ url_for('engineering/knowledge-base') }}#build-your-own">Build an MCP server</a></p>
@@ -40,6 +36,35 @@
   </nav>
 </header>
 <div class="projects" id="projects">
+  <article class="project neuro-pair" aria-labelledby="neuro-heading">
+    <div class="neuro-art" aria-hidden="true">
+      {% for case in neuroscience %}
+      <div class="{{ case.theme }}">{% include 'engineering/' ~ case.art ~ '.svg.j2' %}</div>
+      {% endfor %}
+    </div>
+    <div class="neuro-story">
+      <p class="category">Neuroscience · From photographs to video</p>
+      <h2 id="neuro-heading">{{ neuroscience[0].title }} <span>&amp;</span> {{ neuroscience[1].title }}</h2>
+      {% for case in neuroscience %}
+      <div class="neuro-study {{ case.theme }}">
+        {% if case.slug == 'neurovit' %}
+        <p>For <strong>NeuroViT</strong>, I designed a model that learns the brain response viewers share and uses a LoRA adapter to capture how each person differs. The model led us to discover that people were more willing to book the same hotel when its rooms looked easier to move through.</p>
+        {% else %}
+        <p>With <strong>NeuroAd</strong>, Hang-Yee Chan and I moved from still images to video. Our new model uses the picture and soundtrack to estimate how brain responses change as an ad unfolds.</p>
+        {% endif %}
+        <div class="neuro-links">
+          <a class="case-link" href="{{ url_for('engineering/' ~ case.slug) }}">Explore {{ case.title }} <span aria-hidden="true">→</span></a>
+          {% if case.slug == 'neurovit' %}
+          <a href="https://scholar.smu.edu/business_marketing_research/61/">Published on SMU Scholar ↗</a>
+          {% else %}
+          <span>Technical paper in preparation</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <p class="venture">At <a href="https://boldsignal.ai/showcase">BoldSignal ↗</a>, the company we co-founded, we use NeuroAd to compare scenes and recommend edits for brands to test.</p>
+    </div>
+  </article>
   {% for case in featured %}{{ project(case, 'h2') }}{% endfor %}
 </div>
 <section class="design systems" aria-labelledby="tools-heading">

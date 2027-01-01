@@ -1,7 +1,7 @@
 {% extends "base.html.j2" %}
-{% from 'engineering/catalog.html.j2' import featured, additional %}
+{% from 'engineering/catalog.html.j2' import neuroscience, featured, additional %}
 {% block page_styles %}
-  <link rel="stylesheet" href="{{ static_url('css/engineering.css') }}">
+  <link rel="stylesheet" href="{{ static_url('css/engineering.css') }}?v={{ engineering_css_version }}">
 {% endblock %}
 {% block content %}
   {% if route != 'engineering' %}
@@ -11,7 +11,7 @@
   {% if route != 'engineering' %}
   <nav class="study-links" aria-label="Other projects">
     <a href="{{ url_for('engineering') }}">All ML engineering projects</a>
-    {% set cases = featured + additional %}
+    {% set cases = neuroscience + featured + additional %}
     {% for case in cases %}
       {% if route == 'engineering/' ~ case.slug %}
         {% set following = loop.nextitem|default(cases[0]) %}

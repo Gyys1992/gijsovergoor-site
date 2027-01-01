@@ -7,6 +7,7 @@ import subprocess
 import sys
 from dataclasses import replace
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
@@ -31,6 +32,17 @@ def output(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return path
 
 
+def test_engineering_pages_reference_the_current_stylesheet(output: Path) -> None:
+    css = output / "static/css/engineering.css"
+    version = sha256(css.read_bytes()).hexdigest()[:12]
+    for path in (output / "engineering").rglob("index.html"):
+        html = BeautifulSoup(path.read_bytes(), "html.parser")
+        link = html.select_one('link[rel="stylesheet"][href*="css/engineering.css"]')
+        url = urlsplit(link["href"])
+        assert (path.parent / url.path).resolve() == css.resolve()
+        assert url.query == f"v={version}"
+
+
 def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     def page(route: str) -> BeautifulSoup:
         return BeautifulSoup((output / route / "index.html").read_bytes(), "html.parser")
@@ -38,19 +50,27 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     nav = page("").select('nav[aria-label="Primary"] a')
     assert [a.get_text(strip=True) for a in nav] == ["Home", "Research", "CV", "ML Engineering"]
     assert nav[-1]["href"] == "engineering/"
-    assert not page("").select(".project-link")
+    assert not page("").select(".project-link, .case-link")
     landing = page("engineering")
     headline = "Applied Machine Learning & Multimodal AI"
     assert landing.h1.get_text(" ", strip=True) == headline
     assert landing.title.string == f"{headline} — Gijs Overgoor"
     assert landing.select_one('meta[property="og:title"]')["content"] == landing.title.string
-    studies = landing.select(".project-link")
+    studies = landing.select(".case-link")
     cases = (
         "neurovit", "neuroad", "public-traces", "knowledge-base",
         "adshot-adsum", "llm-evaluation", "visual-complexity",
     )
     assert [a["href"] for a in studies] == [f"../engineering/{slug}/" for slug in cases]
-    assert len(landing.select("#projects .project-link")) == 4
+    assert len(landing.select("#projects > article")) == 3
+    assert len(landing.select("#projects .case-link")) == 4
+    pair = landing.select_one("#projects > .neuro-pair")
+    assert pair.h2.get_text(" ", strip=True) == "NeuroViT & NeuroAd"
+    assert len(pair.select(".case-link")) == 2
+    assert pair.select_one('.vision a[href="https://scholar.smu.edu/business_marketing_research/61/"]')
+    assert "Technical paper in preparation" in pair.select_one(".neuro-study.signal").get_text()
+    assert pair.select_one('.venture a[href="https://boldsignal.ai/showcase"]')
+    assert "company we co-founded" in pair.select_one(".venture").get_text()
     assert len(landing.select(".systems .project-link")) == 3
     assert not landing.select(".reproduce, .download, [download], [href$='.pdf']")
     intro = landing.select_one(".eng-intro")
@@ -62,7 +82,7 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert intro.select_one('a[href="https://github.com/Gyys1992"]')
     assert intro.select_one('a[href="#projects"]')
     description = landing.select_one('meta[name="description"]')["content"]
-    assert "human behavior" in description and "BoldSignal" in description
+    assert all(s in description for s in ("human behavior", "BoldSignal", "Public Traces", "MCP"))
     assert landing.select_one('meta[property="og:description"]')["content"] == description
     assert landing.select_one('#contact a[href^="mailto:"]')
     assert "expert witness" in landing.select_one("#contact").get_text().lower()
@@ -129,6 +149,8 @@ def test_project_sources_and_scope(output: Path) -> None:
 
     neuroad = read("neuroad")
     assert "proposed experiment" in neuroad.select_one("#timing").get_text()
+    assert "technical paper is in preparation" in neuroad.select_one(".eng-intro").get_text()
+    assert neuroad.select_one('.eng-intro a[href="../../engineering/neurovit/"]')
     for project in (neuroad, read("neurovit")):
         assert "help brands evaluate creatives" in project.get_text()
     assert neuroad.select_one('a[href="https://boldsignal.ai/science"]')

@@ -1,13 +1,9 @@
 {# The landing page and the next-project links follow this same sequence. #}
+{% set neuroscience = [
+  dict(slug='neurovit', title='NeuroViT', theme='vision', art='vision'),
+  dict(slug='neuroad', title='NeuroAd', theme='signal', art='signal')
+] %}
 {% set featured = [
-  dict(slug='neurovit', title='NeuroViT', theme='vision', art='vision',
-       field='Vision transformers and neuroscience',
-       story='I used LoRA to separate shared brain responses from individual differences. The model led us to discover that people were more willing to book the same hotel when its rooms looked easier to move through.',
-       action='Explore the model and the discovery'),
-  dict(slug='neuroad', title='NeuroAd', theme='signal', art='signal',
-       field='Multimodal learning and human behavior',
-       story='A brand can appear on screen before anyone says its name. I co-developed a model that uses both the picture and the soundtrack to estimate how brain responses change as an ad unfolds.',
-       action='Explore the timing of an edit'),
   dict(slug='public-traces', title='Public Traces', theme='graph', art='network',
        field='Graph algorithms and review fraud',
        story='I kept seeing the same reviewers in bursts of five-star ratings on unrelated products. I developed a lightweight graph search algorithm that follows those connections and built it into a browser extension.',

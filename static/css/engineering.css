@@ -316,6 +316,42 @@ code { font: .9em var(--mono); overflow-wrap: anywhere; }
   @keyframes connect { from { stroke-dashoffset: 210; } to { stroke-dashoffset: 0; } }
 }
 
+/* The two models share a feature and retain their own examples. */
+.project.neuro-pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(2rem, 4.25vw, 3.4rem);
+}
+.neuro-art { display: grid; gap: .35rem; }
+.neuro-art > div { min-width: 0; }
+.neuro-story .category { color: #504378; margin-top: 0; }
+.neuro-story h2 span { color: var(--brick); }
+.neuro-study p, .venture { color: #494239; margin: .9rem 0 0; text-wrap: pretty; }
+.neuro-study strong, .neuro-links .case-link { color: var(--accent); }
+.neuro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem 1.5rem;
+  margin-top: .55rem;
+  font-size: .875rem;
+  color: var(--subtle);
+}
+.neuro-links .case-link { font-size: 1rem; font-weight: 700; text-decoration: none; }
+.neuro-links .case-link:is(:hover, :focus-visible) { text-decoration: underline; }
+.neuro-links a:not(.case-link) { color: var(--accent); }
+.neuro-story .venture { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.venture a { font-weight: 700; white-space: nowrap; }
+@media (max-width: 959px) {
+  .project.neuro-pair { grid-template-columns: 1fr; gap: 1.25rem; }
+  .neuro-art { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .neuro-links { display: grid; grid-template-columns: 1fr; }
+}
+
 /* Project introductions and background. */
 .eng-intro .founder, .section-intro, .work-together p { color: #494239; margin: .95rem 0 0; }
 .founder { text-wrap: pretty; }
