@@ -12,10 +12,16 @@
     <p class="stack">DINOv2 <span>·</span> <a href="{{ url_for('engineering/neurovit') }}#subject-adaptation">Participant-specific LoRA</a> <span>·</span> fMRI</p>
     {% elif case.slug == 'neuroad' %}
     <p class="stack">Audiovisual modeling <span>·</span> <a href="https://boldsignal.ai/showcase">BoldSignal demo ↗</a></p>
+    {% elif case.slug == 'public-traces' %}
+    <p class="stack"><a href="{{ url_for('engineering/public-traces') }}#algorithm">Search algorithm</a> <span>·</span> Python <span>·</span> <a href="https://publictraces.net/">Public Traces ↗</a></p>
+    {% elif case.slug == 'knowledge-base' %}
+    <p class="stack">SQLite FTS5 <span>·</span> MiniLM <span>·</span> <a href="{{ url_for('engineering/knowledge-base') }}#build-your-own">Build an MCP server</a></p>
     {% elif case.slug == 'adshot-adsum' %}
-    <p class="stack"><a href="https://arxiv.org/abs/2610.33377">NeurIPS 2026</a> <span>·</span> <a href="https://arxiv.org/abs/2510.26569">Multimedia Modeling 2026</a></p>
+    <p class="stack"><a href="https://arxiv.org/abs/2610.33377">NeurIPS 2026</a> <span>·</span> <a href="https://arxiv.org/abs/2510.26569">MMM 2026</a></p>
     {% elif case.slug == 'llm-evaluation' %}
     <p class="stack">Rater reliability <span>·</span> <a href="{{ url_for('research') }}#project-adnotator-video-understanding">Working paper</a></p>
+    {% elif case.slug == 'visual-complexity' %}
+    <p class="stack"><a href="https://doi.org/10.1016/j.ijresmar.2021.12.005">IJRM 2022</a> <span>·</span> <a href="https://github.com/Gyys1992/IJRM_visual_complexity">Research code ↗</a></p>
     {% endif %}
   </article>
 {% endmacro %}
@@ -25,7 +31,7 @@
   <p class="lede"><strong>I develop machine learning models that learn from how people see, process and respond to the world around them.</strong></p>
   <p class="approach">Over the past decade, I’ve developed computer vision and multimodal models to understand human behavior. I combine representation learning, behavioral data and neuroscience to teach models how people interpret images and video.</p>
   <p class="approach">I build datasets, design model architectures and define training objectives. I train and fine-tune foundation models, then test their predictions in controlled experiments and against real-world behavior.</p>
-  <p class="founder">I’m an Assistant Professor of Marketing at <a href="https://www.smu.edu/cox">SMU Cox</a> and co-founder of <a href="https://boldsignal.ai/">BoldSignal</a>, where we help brands evaluate video ads.</p>
+  <p class="founder">I’m an Assistant Professor of Marketing at <a href="https://www.smu.edu/cox">SMU Cox</a> and co-founder of <a href="https://boldsignal.ai/">BoldSignal</a>, where we help brands evaluate creatives.</p>
   <nav class="story-links" aria-label="Explore my work">
     <a href="#projects">View projects ↓</a>
     <a href="{{ url_for('research') }}">Publications</a>
@@ -34,12 +40,12 @@
   </nav>
 </header>
 <div class="projects" id="projects">
-  {% for case in models %}{{ project(case, 'h2') }}{% endfor %}
+  {% for case in featured %}{{ project(case, 'h2') }}{% endfor %}
 </div>
 <section class="design systems" aria-labelledby="tools-heading">
-  <h2 id="tools-heading">Tools I’ve built from my research</h2>
+  <h2 id="tools-heading">More work on images and video</h2>
   <div class="projects">
-    {% for case in tools %}{{ project(case, 'h3') }}{% endfor %}
+    {% for case in additional %}{{ project(case, 'h3') }}{% endfor %}
   </div>
 </section>
 <section class="design career" aria-labelledby="career-heading">

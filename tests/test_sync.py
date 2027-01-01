@@ -28,8 +28,8 @@ def make_config(tmp_path: Path) -> SiteConfig:
         canonical_url="https://www.gijsovergoor.com",
         routes=(
             "", "research", "cv", "engineering", "engineering/neurovit",
-            "engineering/neuroad", "engineering/adshot-adsum", "engineering/llm-evaluation",
-            "engineering/public-traces", "engineering/knowledge-base",
+            "engineering/neuroad", "engineering/public-traces", "engineering/knowledge-base",
+            "engineering/adshot-adsum", "engineering/llm-evaluation",
             "engineering/visual-complexity", "job-market",
         ),
         vault_root=vault,

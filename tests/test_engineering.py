@@ -46,8 +46,8 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert landing.select_one('meta[property="og:title"]')["content"] == landing.title.string
     studies = landing.select(".project-link")
     cases = (
-        "neurovit", "neuroad", "adshot-adsum", "llm-evaluation",
-        "public-traces", "knowledge-base", "visual-complexity",
+        "neurovit", "neuroad", "public-traces", "knowledge-base",
+        "adshot-adsum", "llm-evaluation", "visual-complexity",
     )
     assert [a["href"] for a in studies] == [f"../engineering/{slug}/" for slug in cases]
     assert len(landing.select("#projects .project-link")) == 4
@@ -66,7 +66,13 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert landing.select_one('meta[property="og:description"]')["content"] == description
     assert landing.select_one('#contact a[href^="mailto:"]')
     assert "expert witness" in landing.select_one("#contact").get_text().lower()
-    assert "NeurIPS" in landing.select_one("#projects").get_text()
+    assert "where we help brands evaluate creatives." in intro.get_text()
+    featured = landing.select_one("#projects")
+    assert "graph search algorithm" in featured.get_text()
+    assert "MCP server" in featured.get_text()
+    assert featured.select_one('a[href="../engineering/public-traces/#algorithm"]')
+    assert featured.select_one('a[href="../engineering/knowledge-base/#build-your-own"]')
+    assert "NeurIPS" in landing.select_one(".systems").get_text()
     assert "experiment" in intro.get_text().lower()
     comparison = (
         '[data-work-id="pub-overgoor-2022-simplicity"] '
@@ -123,6 +129,8 @@ def test_project_sources_and_scope(output: Path) -> None:
 
     neuroad = read("neuroad")
     assert "proposed experiment" in neuroad.select_one("#timing").get_text()
+    for project in (neuroad, read("neurovit")):
+        assert "help brands evaluate creatives" in project.get_text()
     assert neuroad.select_one('a[href="https://boldsignal.ai/science"]')
     assert neuroad.select_one('a[href="https://boldsignal.ai/showcase"]')
     video = read("adshot-adsum")

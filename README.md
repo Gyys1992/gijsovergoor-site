@@ -39,7 +39,7 @@ updating the expected inventory in `tests/test_content_contract.py`.
 ## Engineering pages
 
 [ML Engineering](https://gijsovergoor.com/engineering/) connects the research
-record with four model studies and three applied tools. The catalog in
+record with four featured projects and three further studies. The catalog in
 `templates/engineering/catalog.html.j2` controls their display order and the
 next-project links. Use stable work IDs
 for related links on Research. Keep project inquiries on the engineering track.

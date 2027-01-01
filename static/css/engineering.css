@@ -13,14 +13,32 @@ main {
 .complexity { --accent: #74441a; --tint: #f1e3c8; }
 .eng-intro { margin-bottom: clamp(1.9rem, 3.6vw, 3.1rem); }
 .eng-intro h1 { letter-spacing: -.033em; margin-bottom: .75rem; }
-.route-engineering .eng-intro h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); }
+/* Size the intro to the title so long paragraphs cannot widen the column. */
+.route-engineering main { container-type: inline-size; }
+.route-engineering .eng-intro { inline-size: fit-content; max-inline-size: 100%; }
+.route-engineering .eng-intro > p { contain: inline-size; }
+.route-engineering .eng-intro h1 {
+  font-size: clamp(1.4rem, 7.74cqi, 3.3rem);
+  text-wrap: wrap;
+}
 .route-engineering h1 span { color: var(--brick); }
 .eng-intro .approach { margin: .85rem 0 0; text-wrap: pretty; }
 .signal { --accent: #853d2a; --tint: #f0daca; }
 .editing { --accent: #1c5557; --tint: #d7e9e4; }
 .labels { --accent: #67415d; --tint: #ebdde6; }
 .eng-intro .lede { margin: 0; max-width: 51rem; line-height: 1.48; }
-.route-engineering .lede { max-width: none; font-size: clamp(1.1rem, 1.82vw, 1.3125rem); text-wrap: balance; color: var(--ink); }
+.route-engineering .lede {
+  max-width: none;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 2.4cqi, 1.375rem);
+  text-wrap: pretty;
+}
+@container (min-width: 44rem) {
+  .route-engineering .eng-intro h1 { font-size: 4.7cqi; }
+}
+@container (min-width: 60rem) {
+  .route-engineering .lede { font-size: 1.675cqi; }
+}
 .crumb { margin: 0 0 1rem; font-size: .9rem; }
 .crumb a, .plain-link, .study-links a, .lab-note a { font-weight: 650; text-decoration-thickness: 1px; }
 .crumb a { text-decoration: none; }
