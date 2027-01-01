@@ -494,11 +494,7 @@ main [id] { scroll-margin-top: 1.5rem; }
 .review-dates tfoot { font-weight: 700; }
 .review-dates td:nth-child(odd), .review-dates th:nth-child(odd):not(:first-child) { background: var(--calendar-stripe); }
 @media (max-width: 460px) {
-  .route-engineering .eng-intro .story-links {
-    display: grid;
-    grid-template-columns: max-content max-content;
-    gap: .55rem 2rem;
-  }
+  .route-engineering .eng-intro .story-links { column-gap: .75rem; }
   .route-engineering .founder a { white-space: nowrap; }
 }
 @media (max-width: 430px) {

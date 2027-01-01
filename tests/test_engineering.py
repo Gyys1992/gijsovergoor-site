@@ -79,8 +79,10 @@ def test_each_project_has_a_canonical_path_and_navigation(output: Path) -> None:
     assert "training objectives" in intro.get_text()
     assert "SMU Cox" in intro.get_text()
     assert intro.select_one('a[href="https://boldsignal.ai/"]').get_text() == "BoldSignal"
-    assert intro.select_one('a[href="https://github.com/Gyys1992"]')
-    assert intro.select_one('a[href="#projects"]')
+    assert not landing.select('a[href*="github.com" i]')
+    assert [a["href"] for a in intro.select(".story-links a")] == [
+        "#projects", "../research/", "#contact",
+    ]
     description = landing.select_one('meta[name="description"]')["content"]
     assert all(s in description for s in ("human behavior", "BoldSignal", "Public Traces", "MCP"))
     assert landing.select_one('meta[property="og:description"]')["content"] == description
